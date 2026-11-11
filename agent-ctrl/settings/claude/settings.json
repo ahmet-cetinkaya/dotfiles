@@ -37,9 +37,9 @@
     "replaceBuiltInOptions": true,
     "options": [
       {
-        "model": "cc/claude-fable-5-1[1m]",
-        "label": "Claude Fable 5.1",
-        "behavesAs": "claude-fable-5-1"
+        "model": "cc/claude-fable-5-2[1m]",
+        "label": "Claude Fable 5.2",
+        "behavesAs": "claude-fable-5-2"
       },
       {
         "model": "cc/claude-opus-5-5[1m]",
@@ -166,7 +166,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"$CLAUDE_PROJECT_DIR/_system/scripts/hooks/session-summary.mjs\"; [ -f \"$f\" ] && exec bun \"$f\"; exit 0",
+            "command": "f=\"$SECOND_BRAIN_DIR/_system/scripts/hooks/session-summary.mjs\"; [ -n \"$SECOND_BRAIN_DIR\" ] && [ -f \"$f\" ] && exec bun \"$f\"; exit 0",
             "timeout": 10
           }
         ]
