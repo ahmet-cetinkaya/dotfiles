@@ -166,7 +166,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"$SECOND_BRAIN_DIR/_system/scripts/hooks/session-summary.mjs\"; [ -n \"$SECOND_BRAIN_DIR\" ] && [ -f \"$f\" ] && exec bun \"$f\"; exit 0",
+            "command": "f=\"${SECOND_BRAIN_DIR}/_system/scripts/hooks/session-summary.mjs\"; [ -f \"$f\" ] && exec bun \"$f\"; exit 0",
             "timeout": 10
           }
         ]

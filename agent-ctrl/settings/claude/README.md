@@ -11,7 +11,7 @@ This directory holds the Claude Code configuration that `agent-ctrl apply claude
 
 ### ACBrain hooks
 
-`SessionStart`, `UserPromptSubmit`, and `SessionEnd` run the ACBrain vault scripts in `_system/scripts/hooks/` with Bun. `SessionStart` and `UserPromptSubmit` check that the script exists in `$CLAUDE_PROJECT_DIR` and otherwise exit 0, so they act only inside the vault. `SessionEnd` runs the script from `$SECOND_BRAIN_DIR` in every project. When `SECOND_BRAIN_DIR` is unset, it exits 0 and records nothing.
+`SessionStart`, `UserPromptSubmit`, and `SessionEnd` run the ACBrain vault scripts in `_system/scripts/hooks/` with Bun. `SessionStart` and `UserPromptSubmit` check that the script exists in `$CLAUDE_PROJECT_DIR` and otherwise exit 0, so they act only inside the vault. `SessionEnd` runs the script from `${SECOND_BRAIN_DIR}` in every project. `agent-ctrl apply` fills the variable from `.env` when it writes `~/.claude/settings.json`; it is not a runtime environment variable, so write it with braces. If the script is not found, the hook exits 0 and records nothing.
 
 | Hook | Script | Effect |
 | --- | --- | --- |
