@@ -30,6 +30,8 @@
 
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
 
+    "CLAUDE_CODE_AUTO_MODE_MODEL": "cc/claude-sonnet-5[1m]",
+
     "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"
   },
 

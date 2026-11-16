@@ -2,14 +2,14 @@
 
 The configuration has three relevant paths:
 
-- Canonical source: `~/Configs/agent-ctrl/settings/omo/`
+- Canonical source: `~/Configs/agent-ctrl/settings/omonative/`
 - Live target directory: `~/.config/opencode/.omo/`
 - Compatibility link: `~/.omo/` -> `~/.config/opencode/.omo/`
 
-`omo` is not an `agent-ctrl apply` platform (it lives outside `settings/opencode/` on purpose, since it configures the separate `oh-my-openagent` plugin, not OpenCode's own config), so its two tracked artifacts are symlinked directly into the live target instead of being copied by `agent-ctrl apply`:
+agent-ctrl 1.0.1 knows `omonative` as an apply platform (OmO Native, the `omo-ai` CLI; it writes to `~/.omo/`), but this directory still configures the separate `oh-my-openagent` plugin for OpenCode, not the standalone CLI, so its two tracked artifacts are symlinked directly into the live target instead of being copied by `agent-ctrl apply`:
 
-- `~/.config/opencode/.omo/omo.jsonc` -> `~/Configs/agent-ctrl/settings/omo/omo.jsonc`
-- `~/.config/opencode/.omo/custom_prompts` -> `~/Configs/agent-ctrl/settings/omo/custom_prompts`
+- `~/.config/opencode/.omo/omo.jsonc` -> `~/Configs/agent-ctrl/settings/omonative/omo.jsonc`
+- `~/.config/opencode/.omo/custom_prompts` -> `~/Configs/agent-ctrl/settings/omonative/custom_prompts`
 
 Edit the canonical source directly; changes take effect immediately through the symlinks, no apply step needed. Everything else under `~/.config/opencode/.omo/` (`agent/`, `codegraph/`, `lsp-daemon/`, `memory/`, `prompts/`, `sessions/`, `settings.json`, `omo.jsonc.bak*`, etc.) is live runtime state for the standalone OMO CLI, not tracked in this repo, and must never be replaced by a symlink or overwritten. Restart OpenCode after changing agent prompts because config-time files are loaded at startup.
 
@@ -151,4 +151,4 @@ Before upgrading OMO:
 
 Run this from any shell to parse the JSONC without modifying it:
 
-`npx --yes prettier "$HOME/Configs/agent-ctrl/settings/omo/omo.jsonc" >/dev/null && echo "Valid JSONC"`
+`npx --yes prettier "$HOME/Configs/agent-ctrl/settings/omonative/omo.jsonc" >/dev/null && echo "Valid JSONC"`
