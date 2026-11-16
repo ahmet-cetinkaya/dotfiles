@@ -74,6 +74,8 @@ Close the turn by naming the delivery step, without performing it:
 
 Name exactly one recommendation. Never tag, publish, or release from this command.
 
+Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal /ac:verify reports READY`. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+
 ## Boundaries
 
 - Do not invent benefits, dates, versions, issue links, or release status.

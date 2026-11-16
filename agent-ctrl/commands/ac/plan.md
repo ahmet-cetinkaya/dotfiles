@@ -63,6 +63,8 @@ When the plan is hard to take in from the file alone — phased delivery, many c
 
 Say plainly that `/ac:run` requires explicit approval — writing the plan is not approval — and, when `commits` is not `none`, that approval also authorizes the listed local commits.
 
+Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal every task in <plan-path> is done and /ac:verify reports READY`, set after the user approves the plan. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+
 ## Boundaries
 
 - Do not edit product code, execute the plan, commit, or push. Approval of a plan with `commits: per-task` or `per-phase` authorizes only those local commits during execution. Do not create branches or PRs while planning; phased-delivery branches and PRs are proposals only.

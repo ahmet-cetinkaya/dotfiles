@@ -61,6 +61,8 @@ Close the turn by mapping the execution outcome to one command:
 
 After a clean verify, the delivery path is `/ac:pr`; with `commits: none`, commit first through the `git-workflow` skill's COMMIT mode on request. Never push or open a PR without explicit authorization.
 
+Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal /ac:verify reports READY for <plan-path>`. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+
 ## Boundaries
 
 - Do not start from a draft plan or silently redesign an approved one.

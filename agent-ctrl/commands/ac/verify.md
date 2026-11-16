@@ -78,6 +78,8 @@ Close the turn by mapping the verdict to one command:
 
 Name exactly one recommendation. Never fix failures inside this command.
 
+Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal <failing gate> passes and /ac:verify reports READY`. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+
 ## Boundaries
 
 - Verification only — do not fix failures here; route them to `/ac:fix`. The evidence record, ledger events, and the work item's `state.json` (created with the item, or its `updated_at` refreshed) are the only writes.

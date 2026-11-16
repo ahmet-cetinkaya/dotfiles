@@ -115,6 +115,8 @@ Close the turn by mapping the verdict to one command:
 
 Name exactly one recommendation. Never approve or execute the plan yourself.
 
+Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal every task in <plan-path> is done and /ac:verify reports READY`, set after the user approves the plan. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+
 ## Boundaries
 
 - Read-only on the plan: do not implement, edit the plan, approve it, or change its status. The only writes are the review receipts in the run state.

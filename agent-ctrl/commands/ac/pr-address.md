@@ -80,6 +80,8 @@ Close the turn by mapping the feedback state to one command:
 
 Name exactly one recommendation. Commit, push, replies, and thread resolution each stay separately authorized.
 
+Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal every actionable comment on PR <number> is addressed and /ac:verify reports READY`. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+
 ## Boundaries
 
 - General bugs unrelated to review feedback belong to `/ac:fix`.
