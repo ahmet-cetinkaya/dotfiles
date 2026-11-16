@@ -239,7 +239,6 @@
       "Bash(gh auth token*)",
       "Bash(gh repo delete *)",
       "Bash(gh release delete *)",
-      "Bash(gh pr merge *)",
       "Bash(agent-ctrl apply *)",
       "Edit(~/Configs/agent-ctrl/settings/claude/**)",
       "Edit(~/Configs/zsh/**)",
