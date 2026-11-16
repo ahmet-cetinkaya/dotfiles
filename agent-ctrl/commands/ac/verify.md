@@ -27,7 +27,7 @@ If reflection flags unmet requirements or scope drift, the verdict is **NOT_READ
 
 ## Workflow
 
-Activate `readiness-verification` and route execution to `executor` with read-only inspection by `advisor` where independence is required.
+Activate `readiness-verification` for the gate method and `technical-writing` for the report prose (rule 6 applies: criterion IDs carry their short titles), and route execution to `executor` with read-only inspection by `advisor` where independence is required.
 
 ### 1. Discover the project's own gates
 
