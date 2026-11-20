@@ -40,6 +40,11 @@
         "behavesAs": "claude-opus-5-5"
       },
       {
+        "model": "cc/claude-opus-4-8[1m]",
+        "label": "Claude Opus 4.8",
+        "behavesAs": "claude-opus-4-8"
+      },
+      {
         "model": "cc/claude-sonnet-5-5[1m]",
         "label": "Claude Sonnet 5.5",
         "behavesAs": "claude-sonnet-5-5"
@@ -53,16 +58,6 @@
         "model": "cx/gpt-6-luna[1m]",
         "label": "GPT-6 Luna",
         "behavesAs": "claude-haiku-5-5"
-      },
-      {
-        "model": "glm/glm-5.3[1m]",
-        "label": "GLM 5.3",
-        "behavesAs": "claude-opus-5-5"
-      },
-      {
-        "model": "glm/glm-5.3-flash[1m]",
-        "label": "GLM 5.3 Flash",
-        "behavesAs": "claude-sonnet-5-5"
       },
       {
         "model": "combo/max-models",
