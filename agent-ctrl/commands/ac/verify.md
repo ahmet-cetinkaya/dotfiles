@@ -18,10 +18,12 @@ Answers one question with evidence: is the current state actually done and safe 
 
 Run the [legacy check](../../skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout) before any plan or run-state access.
 
-1. **Reflection first** — validate the _task_ was actually accomplished. When a spec is linked (via the plan's `spec:` or the scope argument), reflection means a criterion ↔ evidence table: one row per `FR-###`, `SC-###`, user-story scenario, and `PB-<n>` with the action or check that proves it. A checked task or a completion claim is not evidence: assess the current behavior. Classify every gap as `missing` (absent), `partial` (present but not satisfying the criterion), `contradicts` (conflicts with the spec or a project-instruction rule), or `unrequested` (behavior no requirement asks for). A criterion without evidence is an unmet requirement.
+1. **Reflection first** — validate the _task_ was actually accomplished. When a spec is linked (via the plan's `spec:` or the scope argument, a moved path resolving per the spec contract), reflection means a criterion ↔ evidence table: one row per `FR-###`, `SC-###`, user-story scenario, and `PB-<n>` with the action or check that proves it. A checked task or a completion claim is not evidence: assess the current behavior. Classify every gap as `missing` (absent), `partial` (present but not satisfying the criterion), `contradicts` (conflicts with the spec or a project-instruction rule), or `unrequested` (behavior no requirement asks for). A criterion without evidence is an unmet requirement.
 2. **Mechanical gate last** — confirm the code is _correct_ (build → type → lint → test → security → diff).
 
 Run reflection before the toolchain: there is no point burning build/test cycles on work that does not satisfy the requirements. Reflection also scopes what "correct" even means for this task.
+
+Reflection also runs the readiness gates' **Spec and design records** check on a plan whose tasks are all `completed`: a cited ADR that is not `accepted` or a stale `docs/ARCHITECTURE.md` after a structure change is an unmet requirement for any plan, and, when the plan is spec-linked, so are a ship step that did not run and lifecycle drift on that change. Lifecycle drift on other changes goes under Drift, without changing the verdict.
 
 If reflection flags unmet requirements or scope drift, the verdict is **NOT_READY** — stop and address those gaps before spending cycles on the mechanical gate. Even a fully green gate stays `NOT_READY` when reflection found unmet requirements.
 
@@ -58,7 +60,8 @@ Capture the real output of every gate and criterion check under the run state's 
 Verdict: READY | NOT_READY | INCONCLUSIVE
 Criteria (when a spec is linked):
   <FR-###|SC-###|US<n>/<scenario>|PB-n>: PASS|FAIL|BLOCKED [missing|partial|contradicts] — <action or check + observable>
-Drift: <unrequested behavior found in code, or spec text the code contradicts>
+Drift: <unrequested behavior found in code, spec text the code contradicts, or lifecycle drift on other changes>
+Records: PASS|FAIL|NOT_APPLICABLE — <ship step, ADR status, ARCHITECTURE.md>
 Gates:
   <gate>: PASS|FAIL|BLOCKED|NOT_APPLICABLE — <command + observable>
 Failures: <exact output for each FAIL>

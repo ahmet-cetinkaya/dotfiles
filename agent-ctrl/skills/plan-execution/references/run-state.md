@@ -49,7 +49,7 @@ Runtime state is local and never committed. Before the first write to a work ite
 
 Whoever creates a work item's directory writes its initial `state.json` at that moment, with `started_at`, `updated_at`, `branch`, `active_tasks`, and (for planned work) `plan`: the session running `/ac:plan` beside `plan.md`, the orchestrating session for plan-less work. An orchestrator that finds a work item without `state.json` creates it with the current branch. At run start and resume, the session running `/ac:run` sets `branch` to the current branch when it is missing or different, with no ledger event. Every write to a work item, other than the archive move, also sets its `state.json` `updated_at` to the write time. A plan-less item lists its in-flight work in `active_tasks` from creation and empties it when that work ends; a missing `active_tasks` counts as not finished.
 
-A recorded `.agents/work/<id>/plan.md` that no longer exists resolves to `.agents/archive/*/<id>/plan.md`. Archive moves never rewrite file contents.
+A recorded `.agents/work/<id>/plan.md` that no longer exists resolves to `.agents/archive/*/<id>/plan.md`. A recorded spec path resolves per the work-planning spec contract. Archive moves never rewrite file contents.
 
 On start, an existing `state.json` for an `in_progress` or resolved `blocked` plan is a resume: read it, the plan's task states, the notepad, and the ledger tail, then continue from the first unfinished task. Never replay completed tasks. When state and plan disagree, the plan wins and the disagreement is recorded as a ledger event.
 

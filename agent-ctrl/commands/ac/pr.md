@@ -59,6 +59,7 @@ gh pr list --head <branch> --json number
 | No pending fixups | no local `fixup!` or `amend!` commits | **STOP**: request confirmation to autosquash local fixups, rerun checks, then continue. |
 | No existing PR | `gh pr list --head <branch>` empty | **STOP**: "PR already exists: #<n>. `gh pr view <n> --web`." |
 | Test gate | repo test command passes (`npm test`, `pytest`, …) | **STOP** with the failure output. |
+| Spec lifecycle | every spec-linked work item on this branch with a `completed` plan has its ship step in HEAD, and the change it delivers has no lifecycle drift (work-planning spec contract) | **STOP**: name the spec and the missing step; run the ship step, commit, and rerun. |
 | No merge conflicts | `git merge-tree` dry-run vs `<base>` is clean | **STOP** and list conflicting paths. |
 
 **Branch naming policy:** validate the source branch against `^(feat|fix|docs|style|refactor|perf|test|chore)\/[\w-]+$`. If it doesn't match, **WARN** but do not abort.
@@ -199,6 +200,7 @@ Artifacts referenced: <any plans/specs linked in the body>
 Non-compliant commits: <list, or "none">
 Archived: <.agents/archive/<YYYY>/<id>/ paths, or "none">
 Archive skipped: <items with reasons, or "none">
+Spec drift: <specs the branch touches but does not deliver that have lifecycle drift, or "none">
 
 Next:
   gh pr view <number> --web   → reopen in browser (already opened once in Phase 5)

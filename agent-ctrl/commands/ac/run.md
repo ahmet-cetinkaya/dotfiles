@@ -28,7 +28,7 @@ After the legacy check passes, the argument is a plan when it equals a slug with
 
 **Direct request.** Accept it only when the target files or area, the expected behavior, and the acceptance conditions are already known or settled by the repository. State those three before the first edit; they are the contract in place of a plan. Send broken behavior to `/ac:fix`, and anything ambiguous, multi-step with open decisions, or crossing a risk boundary to `/ac:plan` instead of guessing.
 
-If the plan carries `spec:`, read that spec and move it `approved → in_progress` when execution starts. The spec's requirements and preserved behavior are part of the contract alongside the plan's tasks.
+If the plan carries `spec:`, read that spec (a moved path resolves per the spec contract) and move it `approved → in_progress` when execution starts; refuse the plan when the spec is `parked`. When execution starts, also set every ADR the plan cites from `proposed` to `accepted`. The spec's requirements and preserved behavior are part of the contract alongside the plan's tasks.
 
 ### 2. Execute task by task
 
@@ -44,7 +44,7 @@ Inspect every changed file and verify the evidence before marking a task `comple
 
 Run the plan's final verification pass against the delivered state. If the plan is wrong or a required decision is unresolved, report the blocker — do not substitute a design. Update task states in the plan file as they change. When this session implemented any task, report the run as `completed — self-verified`: the independent readiness gate is then `/ac:verify`, required before `/ac:pr`.
 
-When implementation cannot follow a linked spec as written, do not change the requirement silently: append the deviation and its reason to the spec's `## Deviations` section, ask the user, and continue only with their decision. Dropping or moving a requirement follows the spec contract's Descoping rule. After final verification passes, move the spec to `shipped`, merge its deltas into the living spec under `specs/<capability>/SPEC.md`, and move the change directory under `specs/changes/archive/`.
+When implementation cannot follow a linked spec as written, do not change the requirement silently: append the deviation and its reason to the spec's `## Deviations` section, ask the user, and continue only with their decision. Dropping or moving a requirement follows the spec contract's Descoping rule. The last item of final verification is the spec contract's ship step: move the spec to `shipped`, merge its deltas into the living spec under `specs/<capability>/SPEC.md`, and move the change directory under `specs/changes/archive/`, in the working tree of the plan's last PR. Record it as a `check` ledger event; the plan is not `completed` until it passes. When the merge would push the living spec past its size limit, stop and propose the split; a living spec already past it follows the contract's oversized rule and does not stop the ship. Before marking the plan `completed`, confirm that ADRs the plan cites are `accepted` and that a structure change updated `docs/ARCHITECTURE.md` when that file exists.
 
 ## Output
 

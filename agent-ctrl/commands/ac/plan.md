@@ -30,7 +30,7 @@ Ask about scope boundaries, intended behavior the code cannot reveal, constraint
 
 ### 3. Write exactly one plan
 
-Write `.agents/work/<slug>/plan.md` with `status: draft`, containing: a human Summary first (written last), Goal, Context (paths and constraints found), Decisions (each resolved ambiguity), Scope in/out, numbered tasks with dependencies and per-task acceptance criteria, QA/evidence expectations, and final verification. Every task must be independently verifiable — if its acceptance criteria cannot be stated, it is not specified well enough yet.
+Write `.agents/work/<slug>/plan.md` with `status: draft`, containing: a human Summary first (written last), Goal, Context (paths and constraints found), Decisions (each resolved ambiguity), Scope in/out, numbered tasks with dependencies and per-task acceptance criteria, QA/evidence expectations, and final verification. Every task must be independently verifiable — if its acceptance criteria cannot be stated, it is not specified well enough yet. Write an ADR for a real design tradeoff, and add a `docs/ARCHITECTURE.md` task for a structure change, as the plan contract says.
 
 Keep unresolved user-owned decisions as explicit blockers inside the plan.
 
@@ -40,7 +40,7 @@ Keep unresolved user-owned decisions as explicit blockers inside the plan.
 
 ### 4. Plan from a spec
 
-When given a spec path, start only from a spec with `status: approved` and no open `[NEEDS CLARIFICATION]` marker — refuse a draft and point back to `/ac:spec`. Write the design artifacts whose condition holds — `research.md`, `data-model.md`, `contracts/` — beside the spec, and reference them from the plan instead of copying them. Record the path as `spec:` in the plan frontmatter, run the Constitution Check against the project's instruction files under Decisions, and add a **Traceability** table mapping every `FR-###`, `SC-###`, and `PB-<n>` to the tasks and evidence that prove it. A criterion with no task is a planning gap; a task with no criterion needs a stated reason.
+When given a spec path, start only from a spec with `status: approved` and no open `[NEEDS CLARIFICATION]` marker — refuse a draft or a parked spec and point back to `/ac:spec`. Write the design artifacts whose condition holds — `research.md`, `data-model.md`, `contracts/` — beside the spec, and reference them from the plan instead of copying them. Record the path as `spec:` in the plan frontmatter, run the Constitution Check against the project's instruction files under Decisions, and add a **Traceability** table mapping every `FR-###`, `SC-###`, and `PB-<n>` to the tasks and evidence that prove it. A criterion with no task is a planning gap; a task with no criterion needs a stated reason.
 
 ### 5. Gap analysis and review gate
 

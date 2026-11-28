@@ -33,7 +33,7 @@ Each `SC-###` is measurable (time, percentage, count, or rate), technology-agnos
 
 ## Requirements checklist
 
-Write the result to `checklists/requirements.md` beside the spec on every creation and refinement, so the quality state is reviewable. Mark each item `[x]` or `[ ]`; under `## Notes`, quote the spec text behind every failing item.
+Write the result to `checklists/requirements.md` beside the spec on every creation and refinement, so the quality state is reviewable. Mark each item `[x]` or `[ ]`; under `## Notes`, quote the spec text behind every failing item. For a `shape: small` spec, mark the items for sections the small shape omits `[x] omitted (small)`, and check that the spec meets the small shape's limits instead of the Size rule.
 
 Content quality:
 
@@ -44,7 +44,7 @@ Content quality:
 Requirement completeness:
 
 - [ ] Every `FR-###` uses an EARS pattern with `SHALL` and one observable behavior.
-- [ ] Every `FR-###` traces to a user story; every story has a priority reason, an independent test, and at least one scenario.
+- [ ] Every `FR-###` traces to a user story (or the Intent, for `shape: small`); every story has a priority reason, an independent test, and at least one scenario.
 - [ ] Every `SC-###` meets the success-criteria rules above.
 - [ ] User experience lists the flow, states, a fixed design link when a design exists, and accessibility, with every state covered by a scenario or `FR-###`; or it states `none — no user interface`.
 - [ ] Edge cases cover empty, invalid, boundary, concurrent, unauthorized, and failure inputs.

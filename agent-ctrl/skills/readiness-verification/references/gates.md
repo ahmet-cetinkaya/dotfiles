@@ -5,6 +5,7 @@ Evaluate only applicable gates, but never silently skip one.
 | Gate | Evidence |
 | --- | --- |
 | Intent and acceptance fit | Requirement-to-change trace and unmet-item check; with a linked spec, a criterion ↔ evidence table covering every `FR-###`, `SC-###`, and `PB-<n>`, plus a drift note for code behavior no requirement asks for |
+| Spec and design records | When the plan's tasks are all `completed`: ADRs the plan cites are `accepted`; with a linked spec, the spec contract's ship step ran (status `shipped`, deltas in the living spec with a History entry, directory under `archive/`) and the change has no lifecycle drift; when the diff alters structure and `docs/ARCHITECTURE.md` (or the project's equivalent) exists, it matches the delivered structure. A missing record is `FAIL` |
 | Diagnostics and types | Project language-server or type command over changed scope |
 | Build | Project-defined build or compile command |
 | Lint and formatting | Existing configured command; do not introduce a new formatter policy |

@@ -23,12 +23,14 @@ The plan body contains:
 7. **Dependencies** — predecessor tasks and safe parallel groups.
 8. **Per-task acceptance criteria** — observable proof for each task.
 9. **QA and evidence** — project-defined checks, real-surface scenarios, risk gates, rollback evidence, and expected observables.
-10. **Final verification** — checks over the complete delivered state, covering four dimensions: plan and spec compliance (every criterion has evidence), code quality, real-surface QA, and scope fidelity (nothing unrequested added, nothing requested missing).
+10. **Final verification** — checks over the complete delivered state, covering four dimensions: plan and spec compliance (every criterion has evidence), code quality, real-surface QA, and scope fidelity (nothing unrequested added, nothing requested missing). A spec-linked plan ends it with the spec contract's [ship step](spec-contract.md#ship-step).
 11. **Traceability** — required when `spec:` is set: a table with one row per `FR-###`, `SC-###`, and `PB-<n>` from the spec, naming the task(s) that satisfy it and the evidence source that proves it. A criterion with no task is a planning gap, unless it is struck through as descoped and its row cites the move; a task with no criterion is unrequested work and needs a stated reason.
 
 Plans are working documents that age with their run: recommend git-ignoring `.agents/work/` together with `.agents/archive/`, and keep durable design in the spec directory. Do not edit `.gitignore` unasked.
 
 A plan derived from a spec writes its durable design beside the spec as [design artifacts](design-artifacts.md) — `research.md`, `data-model.md`, and `contracts/`, each only when its condition holds — and its Context names the ones written. It starts only from a spec with `status: approved` and no `[NEEDS CLARIFICATION]` marker; the plan's Decisions section records the Constitution Check — whether the design honors the project's instruction files (`AGENTS.md`, `CLAUDE.md`, or equivalent) and, for each conflict, the justification or the owner-decision it raises.
+
+A plan that makes a real design tradeoff writes an [architecture decision record](design-artifacts.md#architecture-decision-records) and cites it under Decisions. When the change adds, removes, renames, or moves a module, package, process, service boundary, data store, or external integration, and `docs/ARCHITECTURE.md` (or the project's equivalent) exists, one task updates it to match the delivered structure, with acceptance criteria naming the sections changed; the plan does not create that file unasked.
 
 Task status is exactly `pending`, `in_progress`, `blocked`, or `completed`. Keep only genuinely executing work `in_progress`; mark completion only after its acceptance evidence passes. An unresolved user-owned decision keeps the plan `draft` and must appear under Decisions as a blocker.
 
@@ -59,7 +61,7 @@ The `commits` field decides whether execution commits. It defaults to `none`: ex
 - `per-task` — one commit per verified task.
 - `per-phase` — one commit per phase in phased delivery, after every task in the phase is verified.
 
-Small single-PR work keeps `none` without a question. For a multi-task or phased plan, `/ac:plan` recommends a value and asks it together with the other surviving questions. A plan with `per-task` or `per-phase` carries a `## Commit strategy` section listing each commit's tasks, the files it stages, and a proposed message in the repository's own style.
+Small single-PR work keeps `none` without a question. For a multi-task or phased plan, `/ac:plan` recommends a value and asks it together with the other surviving questions. A plan with `per-task` or `per-phase` carries a `## Commit strategy` section listing each commit's tasks, the files it stages, and a proposed message in the repository's own style; a spec-linked plan lists the ship step's files as its last commit.
 
 Approving a plan with `per-task` or `per-phase` authorizes exactly those local commits on the current branch. It never authorizes branch creation, push, PR, merge, history rewrite, or amend; those stay separate user actions.
 

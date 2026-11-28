@@ -10,12 +10,13 @@ specs/changes/<NNNN>-<slug>/SPEC.md     # change spec: one new feature or one de
 specs/changes/<NNNN>-<slug>/checklists/ # requirements.md quality record and optional domain checklists
 specs/changes/<NNNN>-<slug>/{research.md,data-model.md,contracts/}  # design, written by /ac:plan when needed
 specs/changes/archive/<NNNN>-<slug>/    # shipped changes, immutable
+specs/changes/parked/<NNNN>-<slug>/     # parked changes, not in flight
 ```
 
 All spec artifacts live under `specs/` at the project root; only work items live under `.agents/work/`.
 
 - `<capability>` is a short kebab-case domain name (`auth`, `billing`, `export`). `changes` is reserved and cannot be a capability name. A brand-new capability is created by the first change that ships to it.
-- `<NNNN>` is a four-digit sequence: the highest number found under `specs/changes/` (including `archive/`) plus one. Never reuse a number.
+- `<NNNN>` is a four-digit sequence: the highest number found under `specs/changes/` (including `archive/` and `parked/`) plus one. Never reuse a number.
 - Spec directories stay outside `.agents/work/`; the executor selects plans by globbing `.agents/work/*/plan.md`.
 - The design files beside a spec are the plan's, not the spec's; [design artifacts](design-artifacts.md) defines when each is written.
 
@@ -24,22 +25,29 @@ All spec artifacts live under `specs/` at the project root; only work items live
 ```yaml
 ---
 status: draft
+shape: full # full | small; see Small change spec
 capability: <capability>
 plan: # .agents/work/<slug>/plan.md once one exists
 supersedes: # optional: <NNNN>/FR-### entries this change replaces
+parked: # only while parked: <YYYY-MM-DD> — <reason>
 ---
 ```
 
-A plan moved to the archive resolves per the [run-state contract](../../plan-execution/references/run-state.md) archive rule.
+A missing `shape:` means `full`, so existing specs need no change.
 
-Lifecycle values are `draft`, `approved`, `in_progress`, and `shipped`.
+A recorded `specs/changes/<NNNN>-<slug>/` path that no longer exists resolves to `specs/changes/archive/<NNNN>-<slug>/` or `specs/changes/parked/<NNNN>-<slug>/`; the ship, park, and unpark moves never rewrite a recorded path. A plan moved to the archive resolves per the [run-state contract](../../plan-execution/references/run-state.md) archive rule.
+
+Lifecycle values are `draft`, `approved`, `in_progress`, `shipped`, and `parked`. `status` holds exactly one of these values; a note such as "post-MVP" goes in the body, never in the field.
 
 - `/ac:spec` writes and revises `draft`.
 - Only explicit user approval changes `draft → approved`. Approval covers the intent, not the risky operations a later plan may propose.
-- The executor changes `approved → in_progress` when the linked plan starts, and `in_progress → shipped` only after the plan's final verification passes.
-- A `shipped` change is merged into its living spec and moved under `archive/`; archived specs are never edited. New behavior is a new change.
+- The executor changes `approved → in_progress` when the linked plan starts, and `in_progress → shipped` only in the ship step, after the rest of the plan's final verification passes.
+- A `shipped` change is merged into its living spec and moved under `archive/` by the [ship step](#ship-step); archived specs are never edited. New behavior is a new change.
+- Only the user's decision parks a change: set `status: parked`, fill `parked:`, and move the directory to `specs/changes/parked/`. A parked change is never planned or run: parking it sets every linked plan that is not `completed` to `blocked`, with the park as the blocker. Unparking is also the user's decision: move the directory back, clear `parked:`, and set `draft`, so the user approves it again.
 
 ## Change spec body
+
+A `shape: full` spec has every section below. A `shape: small` spec has fewer; see [Small change spec](#small-change-spec).
 
 1. **Intent** — the outcome and the reason, in the user's language, three to five sentences.
 2. **User stories** — `### US<n> — <title> (Priority: P<n>)`. Each story says why it has that priority, names its independent test (how it could be demonstrated alone), and lists its Given/When/Then scenarios. P1 is the smallest slice that delivers value on its own.
@@ -63,6 +71,10 @@ When the change alters an existing capability, section 3 is split into delta blo
 ## Size
 
 One change spec covers one user capability that fits in a single plan. When the intent spans more than one capability, or the spec needs more than ten `FR-###` entries, recommend a split: name each resulting change spec and the order to ship them. When the user keeps it whole, record that under Out of scope as `Split: proposed <spec names>; kept as one — <reason>`.
+
+## Small change spec
+
+A change may use `shape: small` when it has one user story, at most three `FR-###` entries, no Key entities, and no new user-interface state. Its body keeps only Intent (one to three sentences), Requirements (with the delta blocks and at least two `PRESERVED` statements when it alters a capability), Success criteria, the Edge cases that apply, and Out of scope; Assumptions, Clarifications, and Deviations appear only when they have entries. Each `FR-###` traces to the Intent instead of a user story. A small spec that grows past these limits becomes `shape: full` before approval.
 
 ## Descoping
 
@@ -93,9 +105,32 @@ Scenarios under user stories use `Given <state>`, `When <action>`, `Then <observ
 
 Make an informed default and record it under Assumptions rather than stalling. Mark only what a default cannot settle with `[NEEDS CLARIFICATION: <question>]`, at most three per spec, prioritized scope > security and privacy > user experience > technical. A spec with an open marker stays `draft`.
 
+## Ship step
+
+The ship step closes a change. It runs once, as the last item of the linked plan's final verification, and its changes go into the same PR as the plan's last task (with phased delivery, the final umbrella PR), never into a follow-up PR:
+
+1. Set `status: shipped`.
+2. Merge the change into its living spec (see Living spec merge), including the `## History` entry.
+3. Move `specs/changes/<NNNN>-<slug>/` to `specs/changes/archive/<NNNN>-<slug>/`.
+
+A change has **lifecycle drift** when any of these holds:
+
+- its linked plan is `completed` or archived, but the ship step did not run;
+- it has `status: shipped` outside `archive/`, or sits in `archive/` without `status: shipped` or without a History entry in its living spec;
+- it has `status: parked` outside `parked/`, or sits in `parked/` without `status: parked`;
+- its `status` is not exactly one lifecycle value.
+
+`/ac:run` final verification, `/ac:verify`, and `/ac:pr` treat drift on the delivered change as a failing gate. Drift on any other change is reported, never fixed silently; repairing an existing project's specs is the user's decision.
+
 ## Living spec merge
 
 On ship, the executor applies the change to `specs/<capability>/SPEC.md`: ADDED requirements are appended, MODIFIED ones replace their prior text, REMOVED ones are deleted, struck-through descoped entries are not carried over, and PRESERVED statements are dropped (they described the unchanged baseline). The living spec keeps the same body sections minus Clarifications and Deviations; checklists stay with the archived change. It adds a `## History` list of `<NNNN>-<slug> — <date>` entries.
+
+### Living spec size
+
+A living spec stays readable for one person: at most 400 lines and at most 30 requirements. A capability names one user-facing area a reader recognizes (`meeting-room`, `task-queue`), not the whole product; `/ac:spec` targets the narrowest existing capability and proposes a new one when none fits. When a merge would push a living spec past either limit, the executor stops before the merge and proposes a split: the new capabilities, the requirements each receives, and the History entries. The split runs only after the user approves it. Moved requirements keep their text and ID, and the old spec's History records each move as `split → specs/<capability>/SPEC.md`.
+
+A living spec that is already past a limit does not block a ship: the merge goes ahead, and the first ship that touches it reports it as size drift with a split proposal; size drift is not lifecycle drift and fails no gate. The user's decision is recorded in that spec's History (`split → …`, or `Split: declined <YYYY-MM-DD> — <reason>`), and later ships follow it without asking again.
 
 ## Traceability
 

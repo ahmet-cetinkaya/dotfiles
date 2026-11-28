@@ -30,7 +30,7 @@ Write no file until the direction is clear. When the intent arrives as a solutio
 
 ### 3. Write the change spec
 
-Create `specs/changes/<NNNN>-<slug>/SPEC.md` following the spec contract: intent, prioritized user stories with a priority reason, an independent test, and Given/When/Then scenarios, `FR-###` requirements in EARS form, the user experience (or `none — no user interface`), key entities when data is involved, measurable `SC-###` success criteria, edge cases, assumptions, and out-of-scope boundaries. If no user flow can be identified, stop and say so instead of writing a spec. `<NNNN>` is the next unused number across `specs/changes/` and its archive; `<slug>` is two to four kebab-case words.
+Create `specs/changes/<NNNN>-<slug>/SPEC.md` following the spec contract: intent, prioritized user stories with a priority reason, an independent test, and Given/When/Then scenarios, `FR-###` requirements in EARS form, the user experience (or `none — no user interface`), key entities when data is involved, measurable `SC-###` success criteria, edge cases, assumptions, and out-of-scope boundaries. If no user flow can be identified, stop and say so instead of writing a spec. Use the contract's `shape: small` when its limits hold, and target the narrowest existing capability. `<NNNN>` is the next unused number across `specs/changes/` and its archive; `<slug>` is two to four kebab-case words.
 
 When the change alters an existing capability, write the requirements as `ADDED`, `MODIFIED`, and `REMOVED` deltas against the living spec and add at least two `PRESERVED` statements naming behavior that must keep working.
 
@@ -76,5 +76,5 @@ Under the recommendation, add one ready-to-paste `/goal <condition>` line so the
 
 - Do not write product code, a plan, or technology choices; the plan owns the how.
 - Do not edit a spec under `specs/changes/archive/` or a living spec under `specs/`; new behavior is a new change.
-- Do not approve the spec or move it past `draft`; only the user does.
+- Do not approve the spec or move it past `draft`; only the user does. Park or unpark a spec only on the user's decision, as the spec contract's lifecycle says.
 - Do not commit or push.
