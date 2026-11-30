@@ -9,12 +9,12 @@ Evaluate only applicable gates, but never silently skip one.
 | Diagnostics and types | Project language-server or type command over changed scope |
 | Build | Project-defined build or compile command |
 | Lint and formatting | Existing configured command; do not introduce a new formatter policy |
-| Tests | Focused regression tests, then broader suites justified by shared impact |
+| Tests | Focused regression tests, then broader suites justified by shared impact; security, auth, data, migration, and shared-API changes add the red → green evidence that [acceptance criteria](../../work-planning/references/acceptance-criteria.md) defines |
 | Security | Risk-triggered secret, dependency, input, auth, data, migration, or CI checks |
 | Diff and working state | Unintended-file, generated-output, conflict-marker, and unrelated-change inspection |
 | Real-surface QA | Exact user action, CLI invocation, API request, sandbox apply, or data readback with observable result |
 
-Use the project's own quality and coverage thresholds. A globally invented percentage, a check that never ran, or a dry run where actual behavior is required cannot support `READY`.
+Use the project's own quality and coverage thresholds. A globally invented percentage, a check that never ran, or a dry run where actual behavior is required cannot support `READY`. A recorded `WAIVED` manual QA check does not block `READY`.
 
 ## Hands-on QA method
 

@@ -35,7 +35,7 @@ The graph is acyclic: call only `worker`, `explorer`, `researcher`, or `advisor`
 
 Read every changed file and compare the implementation against the task's acceptance criteria — not against the worker's summary of itself. Look for stubs, placeholders, hardcoded values, and silent scope expansion. A completion claim alone is not evidence.
 
-Run the diagnostics, tests, and build checks the task requires, plus hands-on QA for any user-facing behavior. Record applicable checks as `PASS`, `FAIL`, `BLOCKED`, or `NOT_APPLICABLE` with command/tool, scope, and observable result. Focus additional investigation on affected behavior and concrete findings, not on general suspicion.
+Run the diagnostics, tests, and build checks the task requires, plus hands-on QA for any user-facing behavior. Record applicable checks as `PASS`, `FAIL`, `BLOCKED`, or `NOT_APPLICABLE` with command/tool, scope, and observable result. Carry a recorded `WAIVED` check from the ledger while its criterion's automated evidence still passes; never assign one. Focus additional investigation on affected behavior and concrete findings, not on general suspicion.
 
 Require independent `advisor` review for security, auth, sensitive data, schema or migrations, shared APIs, CI, or critical user-facing changes. Low-risk changes need only scoped verification.
 

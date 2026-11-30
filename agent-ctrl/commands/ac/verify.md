@@ -35,7 +35,7 @@ Activate `readiness-verification` for the gate method and `technical-writing` fo
 
 Use the commands the repository defines (package scripts, Makefile, CI config) — do not substitute generic equivalents when project-specific ones exist.
 
-**Stack detection and profile delegation.** Detect the stack and defer to the active project's profile verification skill for the exact build/type/lint/test commands — this command stays stack-agnostic and never hard-codes per-language toolchains. If no profile matches, infer the toolchain from the project manifest (`package.json` scripts, `pyproject.toml`, `Makefile`, `go.mod`, `Cargo.toml` targets) and run the equivalent commands rather than skipping the phase. A gate you chose not to run is `BLOCKED`, not `NOT_APPLICABLE`.
+**Stack detection and profile delegation.** Detect the stack and defer to the active project's profile verification skill for the exact build/type/lint/test commands — this command stays stack-agnostic and never hard-codes per-language toolchains. If no profile matches, infer the toolchain from the project manifest (`package.json` scripts, `pyproject.toml`, `Makefile`, `go.mod`, `Cargo.toml` targets) and run the equivalent commands rather than skipping the phase. A gate you chose not to run is `BLOCKED`, not `NOT_APPLICABLE`; a manual check with a recorded `WAIVED` status is neither.
 
 ### 2. Run each applicable gate
 
@@ -45,6 +45,7 @@ Typical gates, in order of cost: format/lint, type check, unit tests, build, int
 - `FAIL` — exact failure output and the affected surface
 - `BLOCKED` — what prevents the check from running
 - `NOT_APPLICABLE` — why the gate does not apply
+- `WAIVED` — only for a manual QA gate tied to a criterion with automated `PASS`: a recorded owner waiver of that check, as the [evidence contract](../../skills/plan-execution/references/evidence-contract.md) defines it
 
 ### 3. Behavior over green checkmarks
 
@@ -52,18 +53,19 @@ Type checks and tests verify code correctness, not feature correctness. When the
 
 ### 4. Collect the evidence
 
-Capture the real output of every gate and criterion check under the run state's `evidence/` directory — `.agents/work/<slug>/` for a plan, `.agents/work/<YYYYMMDD>-<scope-slug>/` otherwise; an archived plan is verified into a new plan-less item — and write the evidence record (`reports/<stamp>-verify.md`: tested, observed, why enough, omitted), appending a `check` ledger event per gate. Redact secrets before writing. A gate without a captured observable is `BLOCKED`, not `PASS`.
+Capture the real output of every gate and criterion check under the run state's `evidence/` directory — `.agents/work/<slug>/` for a plan, `.agents/work/<YYYYMMDD>-<scope-slug>/` otherwise; an archived plan is verified into a new plan-less item — and write the evidence record (`reports/<stamp>-verify.md`: tested, observed, why enough, omitted), appending a `check` ledger event per gate. Redact secrets before writing. A gate without a captured observable is `BLOCKED`, not `PASS`; a `WAIVED` check cites its ledger event instead.
 
 ## Output
 
 ```text
 Verdict: READY | NOT_READY | INCONCLUSIVE
 Criteria (when a spec is linked):
-  <FR-###|SC-###|US<n>/<scenario>|PB-n>: PASS|FAIL|BLOCKED [missing|partial|contradicts] — <action or check + observable>
+  <FR-###|SC-###|US<n>/<scenario>|PB-n, or <NNNN>/FR-### for another change's entry>: PASS|FAIL|BLOCKED [missing|partial|contradicts] — <action or check + observable>
 Drift: <unrequested behavior found in code, spec text the code contradicts, or lifecycle drift on other changes>
 Records: PASS|FAIL|NOT_APPLICABLE — <ship step, ADR status, ARCHITECTURE.md>
 Gates:
-  <gate>: PASS|FAIL|BLOCKED|NOT_APPLICABLE — <command + observable>
+  <gate>: PASS|FAIL|BLOCKED|NOT_APPLICABLE|WAIVED (manual QA gate only) — <command + observable>
+Waived: <criterion — check — owner, date, reason | "none">
 Failures: <exact output for each FAIL>
 Gaps: <checks that could not run and why>
 Evidence: <path to the evidence record>
@@ -75,16 +77,18 @@ Close the turn by mapping the verdict to one command:
 
 - `READY` and the branch is for delivery → `/ac:pr [base]`
 - `READY` and the work needs an independent pass first → `/ac:review`
-- `NOT_READY` → `/ac:fix <failing gate>`
+- `NOT_READY` with a `missing` or `partial` gap before the change merges → `/ac:run <plan>` to reopen it; descoping happens there, on the user's decision
+- `NOT_READY` from a failing gate or a `contradicts` gap → `/ac:fix <failing gate>`; before the change merges, the user may route a `contradicts` gap to `/ac:run <plan>` instead, so the fix lands as a Convergence task
+- `NOT_READY` after the change merged → a new change through `/ac:spec`, or `/ac:fix` for a defect
 - `NOT_READY` because the spec itself is wrong or drifted → `/ac:spec <spec-path>` to record the change, then re-plan
 - `INCONCLUSIVE` → name the blocked gate and what would unblock it, then stop
 
 Name exactly one recommendation. Never fix failures inside this command.
 
-Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal <failing gate> passes and /ac:verify reports READY`. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal <failing gate> passes and /ac:verify reports READY`.
 
 ## Boundaries
 
 - Verification only — do not fix failures here; route them to `/ac:fix`. The evidence record, ledger events, and the work item's `state.json` (created with the item, or its `updated_at` refreshed) are the only writes.
-- Never report `READY` with a failing or skipped required gate, or with a spec criterion lacking evidence.
+- Never report `READY` with a failing or skipped required gate, or with a spec criterion lacking evidence; a recorded `WAIVED` check is not skipped.
 - Do not weaken, skip, or mark tests as expected-failure to force a green result.

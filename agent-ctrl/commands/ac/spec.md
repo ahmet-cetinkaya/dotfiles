@@ -30,15 +30,15 @@ Write no file until the direction is clear. When the intent arrives as a solutio
 
 ### 3. Write the change spec
 
-Create `specs/changes/<NNNN>-<slug>/SPEC.md` following the spec contract: intent, prioritized user stories with a priority reason, an independent test, and Given/When/Then scenarios, `FR-###` requirements in EARS form, the user experience (or `none — no user interface`), key entities when data is involved, measurable `SC-###` success criteria, edge cases, assumptions, and out-of-scope boundaries. If no user flow can be identified, stop and say so instead of writing a spec. Use the contract's `shape: small` when its limits hold, and target the narrowest existing capability. `<NNNN>` is the next unused number across `specs/changes/` and its archive; `<slug>` is two to four kebab-case words.
+Create `specs/changes/<NNNN>-<slug>/SPEC.md` following the spec contract: intent, prioritized user stories with a priority reason, an independent test, and Given/When/Then scenarios, `FR-###` requirements in EARS form, the user experience (or `none — no user interface`), key entities when data is involved, measurable `SC-###` success criteria, edge cases, assumptions, and out-of-scope boundaries. If no user flow can be identified, stop and say so instead of writing a spec. Use the contract's `shape: small` when its limits hold, and target the narrowest existing capability. `<NNNN>` is the next unused number across `specs/changes/`, `archive/`, and `parked/`; `<slug>` is two to four kebab-case words.
 
-When the change alters an existing capability, write the requirements as `ADDED`, `MODIFIED`, and `REMOVED` deltas against the living spec and add at least two `PRESERVED` statements naming behavior that must keep working.
+When the change alters an existing capability, write the requirements as `ADDED`, `MODIFIED`, and `REMOVED` deltas against the living spec, citing existing entries by their [qualified IDs](../../skills/work-planning/references/spec-contract.md#requirement-ids), and add at least two `PRESERVED` statements naming behavior that must keep working.
 
 Adopt defensible defaults and record them under Assumptions. Mark only what a default cannot settle with `[NEEDS CLARIFICATION: …]`, at most three.
 
 ### 4. Self-check
 
-Run the requirements checklist and the hostile-reader pass from the spec quality reference, fixing findings in place for at most three rounds, and write the result to `checklists/requirements.md` beside the spec. When the spec breaks the spec contract's Size rule, recommend the split with the surviving questions; a declined split is recorded under Out of scope. Then ask the surviving questions — at most three, all in one message, in the reference's question format — fold the answers into the spec, and re-evaluate the checklist.
+Run the requirements checklist and the hostile-reader pass from the spec quality reference, fixing findings in place for at most three rounds, and write the result to `checklists/requirements.md` beside the spec. When the spec breaks the spec contract's Size rule, recommend the split with the surviving questions; a declined split is recorded under Out of scope. Then the main session runs one read-only `advisor` session for an independent read, with three inputs: the spec path, `checklists/requirements.md`, and the spec quality reference. It runs for every `shape: full` spec, and for a `shape: small` spec only when the spec touches security, privacy, authorization, or persistent data. The main session resumes the planner with the findings, then asks the surviving questions — at most three, all in one message, in the reference's question format — fold the answers into the spec, and re-evaluate the checklist.
 
 ### 5. Refine an existing spec
 
@@ -50,7 +50,7 @@ With `--checklist <domain>`, write or extend `checklists/<domain>.md` beside the
 
 ### 7. Leave it as a draft
 
-The spec keeps `status: draft`. Say plainly that only explicit user approval changes it to `approved`, and that approval covers the intent, not the risky operations a later plan may propose.
+The spec keeps `status: draft`. Say plainly that only explicit user approval changes it to `approved`; on that message the main session, never the planner, writes `status: approved`, `approved_by`, and `approved_at` as the spec contract's lifecycle says, and that approval covers the intent, not the risky operations a later plan may propose.
 
 ## Output
 
@@ -70,11 +70,11 @@ When the spec is large or hard to review from the file alone, also offer `/ac:do
 
 Name exactly one recommendation. Never chain commands automatically.
 
-Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal <plan-path> exists with no open owner-decisions`, set after the user approves the spec. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal <plan-path> exists with no open owner-decisions`, set after the user approves the spec.
 
 ## Boundaries
 
 - Do not write product code, a plan, or technology choices; the plan owns the how.
 - Do not edit a spec under `specs/changes/archive/` or a living spec under `specs/`; new behavior is a new change.
-- Do not approve the spec or move it past `draft`; only the user does. Park or unpark a spec only on the user's decision, as the spec contract's lifecycle says.
+- Do not approve the spec or move it past `draft`; only the user does, and on that explicit message the main session, never the planner, writes `status: approved`, `approved_by`, and `approved_at`. Park or unpark a spec only on the user's decision, as the spec contract's lifecycle says.
 - Do not commit or push.

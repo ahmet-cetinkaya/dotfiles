@@ -75,7 +75,7 @@ Close the turn by naming what follows the documentation, when anything does:
 
 Name at most one recommendation. Publishing remains a separate, authorized step.
 
-Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal /ac:verify reports READY`. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal /ac:verify reports READY`.
 
 ## Boundaries
 

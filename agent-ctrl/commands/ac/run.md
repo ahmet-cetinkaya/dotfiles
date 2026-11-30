@@ -24,11 +24,22 @@ Run the [legacy check](../../skills/plan-execution/references/run-state.md#migra
 
 After the legacy check passes, the argument is a plan when it equals a slug with `.agents/work/<slug>/plan.md` present, or is a path to such a file. A slug for which `.agents/archive/*/<slug>/plan.md` exists, or a path to such a file, is rejected as `completed` and makes no write — never a direct request. Anything else is a direct request.
 
-**Plan.** If several are eligible and none was named, ask. Start only from `status: approved`; resume `in_progress`, or `blocked` after its blocker is resolved. Reject draft, completed, ambiguous, or still-blocked plans.
+**Plan.** If several are eligible and none was named, ask. Start only from `status: approved`; resume `in_progress`, or `blocked` after its blocker is resolved. Reject draft, ambiguous, or still-blocked plans. A `completed` plan is accepted in two cases only:
+
+- **Reopen.** Its work item has not [merged](../../skills/work-planning/references/spec-contract.md#frontmatter), and `/ac:verify` recorded a `missing` or `partial` gap or the user routed a `contradicts` gap or a review or PR finding to it. Reopen it per the [plan contract](../../skills/work-planning/references/plan-contract.md), and its linked spec per the spec contract.
+- **Ship only.** It is spec-linked and its ship step has not run. Run only the ship step.
+
+Every other `completed` plan is rejected; a merged one gets the after-merge route: `/ac:spec` for new behavior, `/ac:fix` for a defect.
 
 **Direct request.** Accept it only when the target files or area, the expected behavior, and the acceptance conditions are already known or settled by the repository. State those three before the first edit; they are the contract in place of a plan. Send broken behavior to `/ac:fix`, and anything ambiguous, multi-step with open decisions, or crossing a risk boundary to `/ac:plan` instead of guessing.
 
 If the plan carries `spec:`, read that spec (a moved path resolves per the spec contract) and move it `approved → in_progress` when execution starts; refuse the plan when the spec is `parked`. When execution starts, also set every ADR the plan cites from `proposed` to `accepted`. The spec's requirements and preserved behavior are part of the contract alongside the plan's tasks.
+
+These start checks run only on `approved → in_progress`, never on resume or reopen:
+
+1. The plan or its linked spec lacks `approved_by` or `approved_at`: ask the user to confirm the approval, then write the fields.
+2. A `plan_review` receipt exists and the [plan body digest](../../skills/plan-execution/references/run-state.md#plan-body-digest) differs from the latest one: say so and ask.
+3. A linked spec has unchecked items in `checklists/*.md` (`[x] omitted (small)` counts as checked): list them and ask whether to continue. Record a `check` event, `PASS` when the user continues and `BLOCKED` when the user stops; on `BLOCKED` the plan goes `blocked`.
 
 ### 2. Execute task by task
 
@@ -38,13 +49,13 @@ Each delegation carries the task goal verbatim, allowed files, inherited decisio
 
 ### 3. Verify each result
 
-Inspect every changed file and verify the evidence before marking a task `completed` — a worker's summary is not proof. Record checks as `PASS`, `FAIL`, `BLOCKED`, or `NOT_APPLICABLE` with command, scope, and observable, as ledger events with captured output under the run's `evidence/`. Security, auth, sensitive data, schema or migrations, shared APIs, CI, and critical user-facing changes require an independent `advisor` review of the task's diff, read-only and in a fresh context, before the task is `completed`.
+Inspect every changed file and verify the evidence before marking a task `completed` — a worker's summary is not proof. Record checks as `PASS`, `FAIL`, `BLOCKED`, `NOT_APPLICABLE`, or `WAIVED` (per the [evidence contract](../../skills/plan-execution/references/evidence-contract.md)) with command, scope, and observable, as ledger events with captured output under the run's `evidence/`. Security, auth, sensitive data, schema or migrations, shared APIs, CI, and critical user-facing changes require an independent `advisor` review of the task's diff, read-only and in a fresh context, before the task is `completed`.
 
 ### 4. Finish or stop honestly
 
 Run the plan's final verification pass against the delivered state. If the plan is wrong or a required decision is unresolved, report the blocker — do not substitute a design. Update task states in the plan file as they change. When this session implemented any task, report the run as `completed — self-verified`: the independent readiness gate is then `/ac:verify`, required before `/ac:pr`.
 
-When implementation cannot follow a linked spec as written, do not change the requirement silently: append the deviation and its reason to the spec's `## Deviations` section, ask the user, and continue only with their decision. Dropping or moving a requirement follows the spec contract's Descoping rule. The last item of final verification is the spec contract's ship step: move the spec to `shipped`, merge its deltas into the living spec under `specs/<capability>/SPEC.md`, and move the change directory under `specs/changes/archive/`, in the working tree of the plan's last PR. Record it as a `check` ledger event; the plan is not `completed` until it passes. When the merge would push the living spec past its size limit, stop and propose the split; a living spec already past it follows the contract's oversized rule and does not stop the ship. Before marking the plan `completed`, confirm that ADRs the plan cites are `accepted` and that a structure change updated `docs/ARCHITECTURE.md` when that file exists.
+When implementation cannot follow a linked spec as written, do not change the requirement silently: append the deviation and its reason to the spec's `## Deviations` section, ask the user, and continue only with their decision. Dropping or moving a requirement follows the spec contract's Descoping rule. The last item of final verification is the spec contract's ship step: move the spec to `shipped`, merge its deltas into the living spec under `specs/<capability>/SPEC.md`, and move the change directory under `specs/changes/archive/`, in the working tree of the plan's last PR. A re-ship after a reopen is idempotent, and the ship step stops on a target change that is not shipped (spec contract [Requirement IDs](../../skills/work-planning/references/spec-contract.md#requirement-ids)). Record it as a `check` ledger event; the plan is not `completed` until it passes. When the merge would push the living spec past its size limit, stop and propose the split; a living spec already past it follows the contract's oversized rule and does not stop the ship. Before marking the plan `completed`, confirm that ADRs the plan cites are `accepted` and that a structure change updated `docs/ARCHITECTURE.md` when that file exists.
 
 ## Output
 
@@ -61,7 +72,7 @@ Close the turn by mapping the execution outcome to one command:
 
 After a clean verify, the delivery path is `/ac:pr`; with `commits: none`, commit first through the `git-workflow` skill's COMMIT mode on request. Never push or open a PR without explicit authorization.
 
-Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal /ac:verify reports READY for <plan-path>`. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal /ac:verify reports READY for <plan-path>`.
 
 ## Boundaries
 

@@ -22,14 +22,14 @@ Run the [legacy check](../../skills/plan-execution/references/run-state.md#migra
 
 ### Two lanes, one advisor session by default
 
-Every round has two lanes. Record `sha256sum` of the plan first.
+Every round has two lanes. Record the [plan body digest](../../skills/plan-execution/references/run-state.md#plan-body-digest) first.
 
 - **Executability lane** — step 1, plus: every referenced file, symbol, and command exists; each task can start from what the plan gives it; no tasks contradict each other; every task's QA names a tool, concrete steps, and an expected observable. Approve by default and reject only for true blockers, at most three, each specific and actionable. These checks are mechanical: run them yourself with direct reads and searches — no agent.
 - **Adversarial lane** — steps 2–5, in one `advisor` session that receives only the plan path, the digest, and this lane contract — never your executability findings or conclusions.
 
 Use two separate `advisor` sessions, one per lane, only when `--deep` is given or the user explicitly asks for high accuracy or a deep review. A risk boundary alone does not add a session: execution already requires an independent `advisor` review of risky changes. When the plan crosses a risk boundary (security, auth, sensitive data, schema or migration, shared API, CI, or a critical user-facing flow) and `--deep` was not given, say so in the report and suggest rerunning with `--deep`. Never use more than two advisor sessions in one round.
 
-The advisor re-hashes the plan first and returns `INCONCLUSIVE` if the digest differs. A lane that fails or returns no verdict makes the round `INCONCLUSIVE`, never a pass.
+The advisor does not hash: after it returns, the main session recomputes the body digest, and the round is `INCONCLUSIVE` if it differs. A lane that fails or returns no verdict makes the round `INCONCLUSIVE`, never a pass.
 
 ### 1. Validate structure and status
 
@@ -66,7 +66,7 @@ A finding is blocking only when it cites concrete evidence for one of: a conflic
 
 A re-review of an amended plan reruns the executability checks yourself and continues the same advisor session with the new digest and the fix summary when the runtime can continue an agent; it starts a fresh session only when it cannot or the earlier session is gone. A lane that returned `VALID` with no blocker is not rerun unless the fix touched what it approved. The re-review checks only the earlier blocking findings, regressions the fixes introduced, and new findings that meet the blocking bar; it does not rediscover the plan. After three rounds without `VALID`, stop and ask the user to continue, accept, or adjust.
 
-For a plan file, record each lane's verdict, the round, and the digest in the plan's work directory `.agents/work/<slug>/` (`state.json` review receipts and a `plan_review` ledger event). A plan that is already archived gets the verdict, and its receipts go to a new plan-less item (`.agents/work/<YYYYMMDD>-<scope-slug>/`) per the run-state contract's Archive rules; archived items are never edited. Any later change to the plan invalidates both receipts; before reporting `VALID`, re-hash the plan and require it to match the reviewed digest. A pasted plan gets the verdict without receipts.
+For a plan file, record each lane's verdict, the round, and the digest in the plan's work directory `.agents/work/<slug>/` (`state.json` review receipts and a `plan_review` ledger event). A plan that is already archived gets the verdict, and its receipts go to a new plan-less item (`.agents/work/<YYYYMMDD>-<scope-slug>/`) per the run-state contract's Archive rules; archived items are never edited. Any later change to the plan body invalidates both receipts; before reporting `VALID`, recompute the body digest and require it to match the reviewed digest. `/ac:run` reads the latest receipt when the plan starts. A pasted plan gets the verdict without receipts.
 
 ## Output
 
@@ -115,7 +115,7 @@ Close the turn by mapping the verdict to one command:
 
 Name exactly one recommendation. Never approve or execute the plan yourself.
 
-Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal every task in <plan-path> is done and /ac:verify reports READY`, set after the user approves the plan. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal every task in <plan-path> is done and /ac:verify reports READY`, set after the user approves the plan.
 
 ## Boundaries
 

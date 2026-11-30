@@ -85,12 +85,14 @@ Confidence: <HIGH | MEDIUM | LOW>
 Areas reviewed: <list, noting any auto-added by risk>
 
 Findings (by severity):
-  [CRITICAL|MAJOR|MINOR|NITPICK] <area> file:line
+  [CRITICAL|MAJOR|MINOR|NITPICK] [real|noise|investigate] <area> file:line
     Issue / scenario / evidence / remedy
 
 Evidence gaps: <what could not be verified and why>
 Record: <path to the review record>
 ```
+
+Each finding carries a recommended label: `real` (fix it narrowly), `noise` (reject it with a recorded reason), or `investigate` (build a minimal repro first). The user decides; the review record keeps each decision and each `noise` reason.
 
 ## Apply Findings
 
@@ -104,7 +106,8 @@ Record: <path to the review record>
 
 Close the turn by mapping the verdict to one command:
 
-- `request-changes` with a concrete defect → `/ac:fix <finding>`
+- A `real` finding that shows required behavior missing or partial on an unmerged spec-linked change → `/ac:run <plan>` to reopen it
+- `request-changes` with another concrete defect → `/ac:fix <finding>`
 - `request-changes` needing a larger refactor → `/ac:plan <request>`
 - `approve-with-nits` → name the optional follow-ups and let the user choose
 - `approve` on a branch ready to ship → `/ac:verify`, then `/ac:pr`
@@ -112,7 +115,7 @@ Close the turn by mapping the verdict to one command:
 
 Name exactly one primary recommendation. Never apply fixes from this command.
 
-Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal <finding> is fixed and /ac:verify reports READY`. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal <finding> is fixed and /ac:verify reports READY`.
 
 ## Boundaries
 

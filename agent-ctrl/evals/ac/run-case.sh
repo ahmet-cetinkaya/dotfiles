@@ -36,7 +36,8 @@ run_claude "$(cat "$EVAL_DIR/cases/$case_name/prompt.txt")" "$run_dir/transcript
 # Plan cases: stand in for the user's approval, then execute the plan with the current /ac:run.
 if [ -f "$EVAL_DIR/cases/$case_name/then-run" ]; then
   for plan in .agents/work/*/plan.md; do
-    [ -f "$plan" ] && sed -i 's/^status: draft$/status: approved/' "$plan"
+    # Approval writes status and the approval fields together (plan contract); drop any empty template lines first.
+    [ -f "$plan" ] && sed -i -e '/^approved_\(by\|at\):/d' -e 's/^status: draft$/status: approved\napproved_by: eval\napproved_at: 2026-01-01/' "$plan"
   done
   run_claude "/ac:run" "$run_dir/transcript-run.jsonl"
 fi

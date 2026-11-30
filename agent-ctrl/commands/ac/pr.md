@@ -48,7 +48,12 @@ git status --short
 git log origin/<base>..HEAD --oneline
 git log --format='%h %s' origin/<base>..HEAD --extended-regexp --grep='^(fixup!|amend!)'
 gh pr list --head <branch> --json number
+git fetch origin <base>
+git diff --name-only --diff-filter=A origin/<base>...HEAD -- specs/changes docs/adr
+git ls-tree -r --name-only origin/<base> -- specs/changes docs/adr
 ```
+
+Run each `git` call standalone.
 
 | Check | Condition | Action if failed |
 | --- | --- | --- |
@@ -58,6 +63,7 @@ gh pr list --head <branch> --json number
 | Has commits ahead | `git log origin/<base>..HEAD` not empty | **STOP**: "No commits ahead of `<base>`. Nothing to PR." |
 | No pending fixups | no local `fixup!` or `amend!` commits | **STOP**: request confirmation to autosquash local fixups, rerun checks, then continue. |
 | No existing PR | `gh pr list --head <branch>` empty | **STOP**: "PR already exists: #<n>. `gh pr view <n> --web`." |
+| Spec and ADR numbers | no `<NNNN>-<slug>` that `--diff-filter=A` adds reuses a number that `ls-tree` lists in the same space with a different slug: spec changes across `specs/changes/`, `archive/`, and `parked/`, or ADRs in `docs/adr/`; a missing `origin/<base>` fails as for "Has commits ahead" | **STOP**: name both paths and propose a number above the highest in both the local tree and the `ls-tree` output. On the user's confirmation, renumber per the spec contract's Layout rule (an ADR: rename the file and rewrite its citations); the user commits, then reruns `/ac:pr`. |
 | Test gate | repo test command passes (`npm test`, `pytest`, …) | **STOP** with the failure output. |
 | Spec lifecycle | every spec-linked work item on this branch with a `completed` plan has its ship step in HEAD, and the change it delivers has no lifecycle drift (work-planning spec contract) | **STOP**: name the spec and the missing step; run the ship step, commit, and rerun. |
 | No merge conflicts | `git merge-tree` dry-run vs `<base>` is clean | **STOP** and list conflicting paths. |
@@ -122,7 +128,9 @@ If rebase conflicts occur, **STOP** and inform the user.
 
 **Body** — if a template was found, fill each section (keep all sections; mark "N/A" rather than deleting). Otherwise use the structure below.
 
-Use GitHub alert blocks when they clarify skimmable PR context: `NOTE` for useful context, `TIP` for optional success guidance, `IMPORTANT` for required reviewer/user information, `WARNING` for immediate risk, and `CAUTION` for negative consequences. Use Mermaid diagrams when they make architecture, data flow, state transitions, or rollout sequencing easier to review than prose alone.
+Use GitHub alert blocks when they clarify skimmable PR context: `NOTE` for useful context, `TIP` for optional success guidance, `IMPORTANT` for required reviewer/user information, `WARNING` for immediate risk, and `CAUTION` for negative consequences. When the latest `reports/*-verify.md` of a work item whose `state.json` `branch` equals the head branch lists `WAIVED` checks, list each one (criterion, check, owner, date, reason) under an `IMPORTANT` alert in Implementation Details.
+
+Use Mermaid diagrams when they make architecture, data flow, state transitions, or rollout sequencing easier to review than prose alone.
 
 ```markdown
 ### 🚀 Context
@@ -222,7 +230,7 @@ After the report block, close the turn by naming the single best next command:
 
 Name exactly one recommendation. Never mark the PR ready, merge, or deploy.
 
-Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal every check on PR <number> is green`. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal every check on PR <number> is green`.
 
 ---
 
@@ -235,5 +243,5 @@ Under the recommendation, add one ready-to-paste `/goal <condition>` line so the
 ## Boundaries
 
 - The command authorizes pushing the current branch and creating a **draft** PR. It does not authorize merge, release, deploy, marking ready, or rewriting published history.
-- The archive sweep's move of finished, merged work items under `.agents/` is the command's only local file change outside its existing behavior; the sweep only reads merge state from the remote.
+- The archive sweep's move of finished, merged work items under `.agents/`, and a renumber the user confirmed after a number collision, are the command's only local file changes outside its existing behavior; the sweep only reads merge state from the remote.
 - Never bypass hooks, use plain `--force`, or push when validation or the readiness gate is not clean.

@@ -7,10 +7,14 @@ A durable plan under `.agents/work/<slug>/plan.md` contains frontmatter followed
 status: draft
 spec: # optional: specs/changes/<NNNN>-<slug>/SPEC.md this plan implements
 commits: none # none | per-task | per-phase; see Commit strategy
+approved_by: # written on approval
+approved_at: # written on approval: <YYYY-MM-DD>
 ---
 ```
 
-Valid lifecycle values are `draft`, `approved`, `in_progress`, `blocked`, and `completed`. `/ac:plan` writes `draft`. Only explicit user approval changes it to `approved`; approval does not authorize risky operations described inside the plan, except the local commits its commit strategy names. The session running `/ac:run` changes `approved → in_progress` before the first implementation task, `in_progress → blocked` when progress cannot continue, `blocked → in_progress` only after the blocker is resolved, and `in_progress → completed` only after final verification passes. An interrupted `in_progress` plan is resumed from its task states and evidence; it is not restarted blindly.
+Valid lifecycle values are `draft`, `approved`, `in_progress`, `blocked`, and `completed`. `/ac:plan` writes `draft`. Only explicit user approval changes it to `approved`, and the main session then writes `approved_by` and `approved_at` as the [spec contract](spec-contract.md#frontmatter) defines them; approval does not authorize risky operations described inside the plan, except the local commits its commit strategy names. The session running `/ac:run` changes `approved → in_progress` before the first implementation task, `in_progress → blocked` when progress cannot continue, `blocked → in_progress` only after the blocker is resolved, and `in_progress → completed` only after final verification passes. An interrupted `in_progress` plan is resumed from its task states and evidence; it is not restarted blindly.
+
+Until its work item has [merged](spec-contract.md#frontmatter), the session running `/ac:run` reopens a completed plan, `completed → in_progress`, when `/ac:verify` records a `missing` or `partial` gap or the user routes a `contradicts` gap or a review or PR finding to the plan. The reopen appends tasks under `## Convergence <n>`: numbering continues, nothing is renumbered, and each task cites its gap or finding. A plan already under `.agents/archive/` is never reopened; ask the user. When the spec contract refuses its linked spec's reopen, the plan is not reopened either. Under `per-task` or `per-phase`, the reopen also appends Commit strategy rows for the new tasks and the re-ship; those commits need the user's approval like the first ones, and until then the changes stay uncommitted.
 
 The plan body contains:
 
@@ -24,7 +28,7 @@ The plan body contains:
 8. **Per-task acceptance criteria** — observable proof for each task.
 9. **QA and evidence** — project-defined checks, real-surface scenarios, risk gates, rollback evidence, and expected observables.
 10. **Final verification** — checks over the complete delivered state, covering four dimensions: plan and spec compliance (every criterion has evidence), code quality, real-surface QA, and scope fidelity (nothing unrequested added, nothing requested missing). A spec-linked plan ends it with the spec contract's [ship step](spec-contract.md#ship-step).
-11. **Traceability** — required when `spec:` is set: a table with one row per `FR-###`, `SC-###`, and `PB-<n>` from the spec, naming the task(s) that satisfy it and the evidence source that proves it. A criterion with no task is a planning gap, unless it is struck through as descoped and its row cites the move; a task with no criterion is unrequested work and needs a stated reason.
+11. **Traceability** — required when `spec:` is set: a table with one row per `FR-###`, `SC-###`, and `PB-<n>` from the spec (IDs written as the spec contract's [Requirement IDs](spec-contract.md#requirement-ids) section says), naming the task(s) that satisfy it and the evidence source that proves it. A criterion with no task is a planning gap, unless it is struck through as descoped and its row cites the move; a task with no criterion is unrequested work and needs a stated reason.
 
 Plans are working documents that age with their run: recommend git-ignoring `.agents/work/` together with `.agents/archive/`, and keep durable design in the spec directory. Do not edit `.gitignore` unasked.
 

@@ -21,7 +21,7 @@ Every `.agents/` path in this contract, including the legacy check, resolves aga
 
 `<stamp>` is the UTC write time in `YYYYMMDDTHHMMSSZ` form. Report names carry the full time so a second run on the same day never overwrites the first, and the form has no colons so it is a safe file name on every platform.
 
-Only the orchestrating agent writes state: the session running `/ac:plan` when it creates a work item, the main session during a `/ac:run` run, the executor during a verification, the main session during a plan review, a code review, a user-requested migration, or when the user approves a plan, the `/ac:doc` session when it writes `plan.explain.html`, and the `/ac:pr` session during its archive sweep. Workers never write it; they return findings and evidence, and the orchestrator records them. This keeps parallel workers from conflicting on shared files.
+Only the orchestrating agent writes state: the session running `/ac:plan` when it creates a work item, the main session during a `/ac:run` run, the executor during a verification or a `/ac:pr-address` run, the main session when it records an owner waiver, during a plan review, a code review, a user-requested migration, or when the user approves a plan, the `/ac:doc` session when it writes `plan.explain.html`, and the `/ac:pr` session during its archive sweep. Workers never write it; they return findings and evidence, and the orchestrator records them. This keeps parallel workers from conflicting on shared files.
 
 Runtime state is local and never committed. Before the first write to a work item, check `git check-ignore -q .agents/work/`; when it is not ignored, say so once and recommend adding `.agents/work/` and `.agents/archive/` to `.gitignore`, not `.agents/`, because `.agents/skills/` is committed in some runtimes. Do not edit `.gitignore` unasked.
 
@@ -36,7 +36,7 @@ Runtime state is local and never committed. Before the first write to a work ite
   "active_tasks": ["<task id>"],
   "review": {
     "round": 1,
-    "plan_sha256": "<sha256 of the reviewed plan bytes>",
+    "plan_sha256": "<plan body digest of the reviewed plan>",
     "lanes": {
       "executability": { "verdict": "<verdict>", "at": "<ISO-8601>" },
       "adversarial": { "verdict": "<verdict>", "at": "<ISO-8601>" }
@@ -45,9 +45,19 @@ Runtime state is local and never committed. Before the first write to a work ite
 }
 ```
 
+### Plan body digest
+
+A review receipt's `plan_sha256` covers the plan body: the text after the frontmatter's closing `---` line when the file starts with `---`, otherwise the whole file, so status and approval writes do not change it. The main session computes it, never an agent without a shell:
+
+```text
+python3 -I -c "import hashlib,sys;t=open(sys.argv[1],encoding='utf-8').read();p=t.split('\n---\n',1) if t.startswith('---\n') else ['',t];print(hashlib.sha256(p[-1].encode()).hexdigest())" <plan>
+```
+
+`/ac:plan-review` records it, and `/ac:run` compares it with the latest receipt, when one exists, only on `approved → in_progress`.
+
 `plan` is omitted for plan-less work, except an item that plan-reviews, verifies, or code-reviews archived work, which records `.agents/archive/<YYYY>/<id>/plan.md`. `branch` is omitted on a detached HEAD.
 
-Whoever creates a work item's directory writes its initial `state.json` at that moment, with `started_at`, `updated_at`, `branch`, `active_tasks`, and (for planned work) `plan`: the session running `/ac:plan` beside `plan.md`, the orchestrating session for plan-less work. An orchestrator that finds a work item without `state.json` creates it with the current branch. At run start and resume, the session running `/ac:run` sets `branch` to the current branch when it is missing or different, with no ledger event. Every write to a work item, other than the archive move, also sets its `state.json` `updated_at` to the write time. A plan-less item lists its in-flight work in `active_tasks` from creation and empties it when that work ends; a missing `active_tasks` counts as not finished.
+Whoever creates a work item's directory writes its initial `state.json` at that moment, with `started_at`, `updated_at`, `branch`, `active_tasks`, and (for planned work) `plan`: the session running `/ac:plan` beside `plan.md`, the orchestrating session for plan-less work. An orchestrator that finds a work item without `state.json` creates it with the current branch. At run start and resume, the session running `/ac:run` sets `branch` to the current branch when it is missing or different, with no ledger event; a plan with phased delivery records its umbrella branch, never a phase branch. Every write to a work item, other than the archive move, also sets its `state.json` `updated_at` to the write time. A plan-less item lists its in-flight work in `active_tasks` from creation and empties it when that work ends; a missing `active_tasks` counts as not finished.
 
 A recorded `.agents/work/<id>/plan.md` that no longer exists resolves to `.agents/archive/*/<id>/plan.md`. A recorded spec path resolves per the work-planning spec contract. Archive moves never rewrite file contents.
 
@@ -65,7 +75,7 @@ One JSON object per line, appended as events happen:
 {"at": "<ISO-8601>", "event": "check", "task": "3", "check": "unit tests", "status": "PASS", "command": "<exact command>", "observable": "<what proved it>", "artifact": "evidence/<file>"}
 ```
 
-Events: `run_started`, `run_resumed`, `task_started`, `check`, `task_completed`, `task_blocked`, `plan_review`, `code_review`, `final_verification`, `run_completed`. Ledgers written before this split use `review` for a plan review; read it as `plan_review`. Statuses follow the evidence contract. A task is `completed` in the plan only after its `task_completed` event cites passing checks; under a commit strategy that event also carries `commit` (hash) and `message`.
+Events: `run_started`, `run_resumed`, `run_reopened`, `task_started`, `check`, `task_completed`, `task_blocked`, `plan_review`, `code_review`, `final_verification`, `run_completed`. Ledgers written before this split use `review` for a plan review; read it as `plan_review`. Statuses follow the evidence contract. A task is `completed` in the plan only after its `task_completed` event cites passing checks; under a commit strategy that event also carries `commit` (hash) and `message`.
 
 ## Evidence records
 
@@ -75,6 +85,8 @@ Capture real output — command logs, HTTP responses, screenshots, data readback
 - **Observed** — the actual observable and the artifact path holding the raw output.
 - **Why enough** — how this covers the intended behavior and what regression risk remains.
 - **Omitted** — anything redacted or summarized.
+
+A `WAIVED` check gets its own section naming the criterion, the check, the owner, the date, the reason, and its ledger event.
 
 A code review writes `reports/<stamp>-code-review.md`: the target and reviewed revision, the verdict, areas reviewed, findings in the report format, and evidence gaps.
 
@@ -86,7 +98,7 @@ Finished work moves from `.agents/work/<id>/` to `.agents/archive/<YYYY>/<id>/`,
 
 - Only finished items are archived: a planned item whose plan is `completed`, or a plan-less item whose `state.json` `active_tasks` is empty. A `draft`, `approved`, `in_progress`, or `blocked` plan is never archived.
 - The automatic sweep also requires that the item's work PR is merged. It never archives an item whose PR is open or closed without merge, or that has no `branch` or no PR; those are archived only by hand, on user request.
-- [`/ac:pr`](../../../commands/ac/pr.md) owns the sweep and runs it at its start. For each distinct `branch` among finished items it runs one standalone call, `gh pr list --head '<branch>' --author '@me' --state merged --json number,mergedAt`. An item is archived only if a returned PR has `mergedAt` later than the item's `updated_at`, compared as UTC instants; this guards against a reused branch name. The executor refreshes `updated_at` at the end of the run. `--author '@me'` guards against another author's PR with the same head branch name; such an item is archived by hand.
+- [`/ac:pr`](../../../commands/ac/pr.md) owns the sweep and runs it at its start. For each distinct `branch` among finished items it runs one standalone call, `gh pr list --head '<branch>' --author '@me' --state merged --json number,mergedAt`. An item is archived only if a returned PR has `mergedAt` later than the item's `updated_at`, compared as UTC instants; this guards against a reused branch name. The session running `/ac:run` refreshes `updated_at` at the end of the run. `--author '@me'` guards against another author's PR with the same head branch name; such an item is archived by hand.
 - Use a `branch` value only if it matches `^[A-Za-z0-9._/-]+$`, and pass it single-quoted. Otherwise skip the item and report it as `unsafe branch name`.
 - The orchestrating agent performs the move. Skip and report it when `git check-ignore -q .agents/archive/` fails or when `.agents/archive/<YYYY>/<id>/` already exists. Never merge into or overwrite an archive.
 - Archived items are never edited. A later plan review, verification, or code review of archived work starts a new plan-less item, whose `plan` points at the archived plan.

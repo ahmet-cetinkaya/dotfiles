@@ -5,7 +5,7 @@ description: Create one decision-complete plan under .agents/work without implem
 
 # `/ac:plan` — Plan Work
 
-Turns an underspecified request into one decision-complete plan file that an executor can carry out without follow-up questions. No product code is written.
+Turns an underspecified request into one decision-complete plan file that `/ac:run` can carry out without follow-up questions. No product code is written.
 
 ## Usage
 
@@ -40,7 +40,7 @@ Keep unresolved user-owned decisions as explicit blockers inside the plan.
 
 ### 4. Plan from a spec
 
-When given a spec path, start only from a spec with `status: approved` and no open `[NEEDS CLARIFICATION]` marker — refuse a draft or a parked spec and point back to `/ac:spec`. Write the design artifacts whose condition holds — `research.md`, `data-model.md`, `contracts/` — beside the spec, and reference them from the plan instead of copying them. Record the path as `spec:` in the plan frontmatter, run the Constitution Check against the project's instruction files under Decisions, and add a **Traceability** table mapping every `FR-###`, `SC-###`, and `PB-<n>` to the tasks and evidence that prove it. A criterion with no task is a planning gap; a task with no criterion needs a stated reason.
+When given a spec path, start only from a spec with `status: approved` and no open `[NEEDS CLARIFICATION]` marker — refuse a draft or a parked spec and point back to `/ac:spec`. When the approved spec lacks `approved_by` or `approved_at`, ask the user to confirm the approval, then write the fields. Write the design artifacts whose condition holds — `research.md`, `data-model.md`, `contracts/` — beside the spec, and reference them from the plan instead of copying them. Record the path as `spec:` in the plan frontmatter, run the Constitution Check against the project's instruction files under Decisions, and add a **Traceability** table mapping every `FR-###`, `SC-###`, and `PB-<n>` to the tasks and evidence that prove it. A criterion with no task is a planning gap; a task with no criterion needs a stated reason.
 
 ### 5. Gap analysis and review gate
 
@@ -63,10 +63,10 @@ When the plan is hard to take in from the file alone — phased delivery, many c
 
 Say plainly that `/ac:run` requires explicit approval — writing the plan is not approval — and, when `commits` is not `none`, that approval also authorizes the listed local commits.
 
-Under the recommendation, add one ready-to-paste `/goal <condition>` line so the session keeps working until that step is done, for example `/goal every task in <plan-path> is done and /ac:verify reports READY`, set after the user approves the plan. Write the condition as evidence the session can check, never as an action that needs the user's approval (approve, commit, push, merge, mark ready). Leave the line out when the recommendation is to stop or to wait for a user decision.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal every task in <plan-path> is done and /ac:verify reports READY`, set after the user approves the plan.
 
 ## Boundaries
 
 - Do not edit product code, execute the plan, commit, or push. Approval of a plan with `commits: per-task` or `per-phase` authorizes only those local commits during execution. Do not create branches or PRs while planning; phased-delivery branches and PRs are proposals only.
-- Only explicit user approval changes the plan to `status: approved`.
+- Only explicit user approval changes the plan to `status: approved`; on that message the main session writes `approved_by` and `approved_at` as the plan contract says.
 - Approval authorizes later execution of the plan, not the risky operations listed inside it — those still need their own authorization at execution time.
