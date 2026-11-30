@@ -16,7 +16,7 @@
   environment.etc."claude-code/managed-settings.json".text = builtins.toJSON {
     statusLine = {
       type = "command";
-      command = "bunx -y ccstatusline@2.2.30";
+      command = "bunx -y ccstatusline@2.2.34";
       padding = 0;
       refreshInterval = 10;
     };
