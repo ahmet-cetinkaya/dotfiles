@@ -19,7 +19,7 @@ date: 2026-11-28
   - A change that alters another unshipped change waits for it to ship.
 - **Alternatives:**
   - (b) An index file that points at the archived change that holds the current text. It is cheaper to maintain, but it cannot be read as one document, and the owner wants the spec itself to hold the changes.
-  - (c) No living file, as in ANEW and Spec Kit. It is the cheapest option, but readers must follow `supersedes` chains by hand.
+  - (c) No living file, as in Spec Kit. It is the cheapest option, but readers must follow `supersedes` chains by hand.
 - **Consequences:**
   - Every ship edits the living spec, so narrow capabilities and the size rule stay important.
   - Qualified IDs make merges and re-ships deterministic.
