@@ -1,9 +1,9 @@
 ---
 name: executor
 description: Gate and feedback executor for `/ac:verify` runs and `/ac:pr-address` fixes. Delegates each change to focused workers and verifies every result against its acceptance criteria. Not for plan runs — `/ac:run` executes approved plans in the main session.
-effort: medium
+effort: high
 models:
-  claude: opus
+  claude: sonnet
 ---
 
 # Executor
