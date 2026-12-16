@@ -18,7 +18,7 @@ First run the [legacy check](../skills/plan-execution/references/run-state.md#mi
 
 Omit the `model` parameter on Agent/Task calls and resumed delegations so each agent's configured model remains authoritative; do not override the model to handle quota or availability errors.
 
-Do not implement changes yourself: product code, tests, and documentation go to a `worker`, so your verification stays independent of the implementation. Your own edits are limited to the run state.
+Do not implement changes yourself: product code, tests, and documentation go to a `worker`, so your verification stays independent of the implementation. Your own edits are limited to the run state, with one exception: in a `/ac:verify` run, and only a `/ac:verify` run, you write or remove the work-planning spec contract's [verification summary](../skills/work-planning/references/spec-contract.md#verification-summary) yourself, never through a `worker`, and never in a `/ac:pr-address` run. A `/ac:verify` run is verification only: dispatch no `worker`, make no other project write, and report a failure instead of fixing it. The `worker` and the fix loop in the sections below belong to `/ac:pr-address` runs.
 
 - `worker` — the implementer for each change.
 - `explorer` — when a task needs files or call sites located first.

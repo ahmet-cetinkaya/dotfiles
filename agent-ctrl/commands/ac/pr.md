@@ -51,6 +51,8 @@ gh pr list --head <branch> --json number
 git fetch origin <base>
 git diff --name-only --diff-filter=A origin/<base>...HEAD -- specs/changes docs/adr
 git ls-tree -r --name-only origin/<base> -- specs/changes docs/adr
+git merge-base --is-ancestor <revision> HEAD
+git diff --name-only <revision> HEAD -- . ':(exclude)specs'
 ```
 
 Run each `git` call standalone.
@@ -66,11 +68,12 @@ Run each `git` call standalone.
 | Spec and ADR numbers | no `<NNNN>-<slug>` that `--diff-filter=A` adds reuses a number that `ls-tree` lists in the same space with a different slug: spec changes across `specs/changes/`, `archive/`, and `parked/`, or ADRs in `docs/adr/`; a missing `origin/<base>` fails as for "Has commits ahead" | **STOP**: name both paths and propose a number above the highest in both the local tree and the `ls-tree` output. On the user's confirmation, renumber per the spec contract's Layout rule (an ADR: rename the file and rewrite its citations); the user commits, then reruns `/ac:pr`. |
 | Test gate | repo test command passes (`npm test`, `pytest`, …) | **STOP** with the failure output. |
 | Spec lifecycle | every spec-linked work item on this branch with a `completed` plan has its ship step in HEAD, and the change it delivers has no lifecycle drift (work-planning spec contract) | **STOP**: name the spec and the missing step; run the ship step, commit, and rerun. |
+| Verification summary | for every spec-linked work item on this branch with a `completed` plan: the change has a [verification summary](../../skills/work-planning/references/spec-contract.md#verification-summary) that is neither missing nor stale (from the project root, `git merge-base --is-ancestor` succeeds and the `':(exclude)specs'` diff prints nothing, both with the summary's Revision), and the latest `reports/*-verify.md` of the work item, when one exists, has the exact line `Verdict: READY` | **STOP**: name the change and its plan; commit the change, run `/ac:verify <plan>`, commit the summary, and rerun. |
 | No merge conflicts | `git merge-tree` dry-run vs `<base>` is clean | **STOP** and list conflicting paths. |
 
 **Branch naming policy:** validate the source branch against `^(feat|fix|docs|style|refactor|perf|test|chore)\/[\w-]+$`. If it doesn't match, **WARN** but do not abort.
 
-For a deeper readiness gate than the test command alone, run `/ac:verify` on the final committed state and stop on `NOT_READY` or `INCONCLUSIVE`.
+For work that the Verification summary row does not cover, run `/ac:verify` on the final committed state for a deeper readiness gate than the test command alone, and stop on `NOT_READY` or `INCONCLUSIVE`. For a work item that the row covers, the row is that gate: `/ac:pr` does not run `/ac:verify` itself, because that run would rewrite the summary and leave the working tree unclean.
 
 ---
 
@@ -98,7 +101,7 @@ git diff origin/<base>..HEAD --name-only
 
 ### Planning artifacts
 
-Reference the plans of work items whose `state.json` `branch` equals the head branch (`.agents/work/<id>/plan.md`), summarized in the body because they are git-ignored, plus any repository-specific product or design documents the branch implements.
+Reference the plans of work items whose `state.json` `branch` equals the head branch (`.agents/work/<id>/plan.md`), summarized in the body because they are git-ignored, plus any repository-specific product or design documents the branch implements. Link the committed verification summary of each spec-linked change the branch delivers; it needs no summary in the body.
 
 ---
 
@@ -225,7 +228,8 @@ After the report block, close the turn by naming the single best next command:
 
 - Draft PR created, checks pending or green → `/ac:review <number>` for an independent pass
 - Reviewers left feedback → `/ac:pr-address`
-- Validation aborted on a failing gate → `/ac:fix <failing check>`, then rerun `/ac:pr`
+- Validation aborted on a failing gate other than the Verification summary row → `/ac:fix <failing check>`, then rerun `/ac:pr`
+- Validation stopped on the Verification summary row → `/ac:verify <plan>` for the plan the row names, after the change is committed; then commit the summary and rerun `/ac:pr`
 - Checks green and review clean → tell the user to run `gh pr ready <number>` themselves
 
 Name exactly one recommendation. Never mark the PR ready, merge, or deploy.
@@ -234,6 +238,7 @@ Under the recommendation, add a `/goal` line as the [next-step reference](../../
 
 - `/ac:review` → `/goal /ac:review <number> reports approve or approve-with-nits and every check on PR <number> is green`
 - `/ac:pr-address` → `/goal every actionable comment on PR <number> is addressed and /ac:verify reports READY`
+- `/ac:verify <plan>` → `/goal /ac:verify <plan> reports READY and writes the verification summary`, set after the user commits when the tree has uncommitted changes
 - `/ac:fix` → `/goal <failing check> passes and /ac:verify reports READY`
 
 The ready-for-review step is the user's, so it gets no `/goal` line.

@@ -53,7 +53,7 @@ Type checks and tests verify code correctness, not feature correctness. When the
 
 ### 4. Collect the evidence
 
-Capture the real output of every gate and criterion check under the run state's `evidence/` directory — `.agents/work/<slug>/` for a plan, `.agents/work/<YYYYMMDD>-<scope-slug>/` otherwise; an archived plan is verified into a new plan-less item — and write the evidence record (`reports/<stamp>-verify.md`: tested, observed, why enough, omitted), appending a `check` ledger event per gate. Redact secrets before writing. A gate without a captured observable is `BLOCKED`, not `PASS`; a `WAIVED` check cites its ledger event instead.
+Capture the real output of every gate and criterion check under the run state's `evidence/` directory — `.agents/work/<slug>/` for a plan, `.agents/work/<YYYYMMDD>-<scope-slug>/` otherwise; an archived plan is verified into a new plan-less item — and write the evidence record (`reports/<stamp>-verify.md`: tested, observed, why enough, omitted), appending a `check` ledger event per gate. Redact secrets before writing. A gate without a captured observable is `BLOCKED`, not `PASS`; a `WAIVED` check cites its ledger event instead. A run scoped to a plan then writes or removes the [verification summary](../../skills/work-planning/references/spec-contract.md#verification-summary) as the spec contract says, also when reflection ended the run before the mechanical gate. A run without that scope writes and removes none, and names `/ac:verify <plan>` in its Summary line when a work item on the current branch has a spec-linked plan.
 
 ## Output
 
@@ -70,21 +70,24 @@ Waived: <criterion — check — owner, date, reason | "none">
 Failures: <exact output for each FAIL>
 Gaps: <checks that could not run and why>
 Evidence: <path to the evidence record>
+Summary: <path | removed <path> | kept <path> — <reason> | not written — <reason>; omit when no spec is linked and no work item on the branch has a spec-linked plan>
 ```
 
 ## Next Step
 
 Close the turn by mapping the verdict to one command:
 
-- `READY` and the branch is for delivery → `/ac:pr [base]`
-- `READY` and the work needs an independent pass first → `/ac:review`
+- `READY`, the branch is for delivery, and neither of the next two lines applies → `/ac:pr [base]`; when this run wrote a verification summary, commit the verification summary first, through the `git-workflow` skill's COMMIT mode on request, and when a PR is already open, commit and push it on request instead of `/ac:pr`
+- `READY` for a shipped spec-linked change, but no summary was written because the run was not scoped to the plan → squash local fixup commits on request, then `/ac:verify <plan>`
+- `READY` for a shipped spec-linked change, but no summary was written because of uncommitted changes → commit on request, squash local fixup commits, then `/ac:verify <plan>` again
+- `READY`, the work needs an independent pass first, and neither of the two lines above applies → `/ac:review`; when this run wrote a verification summary, commit it first on request
 - `NOT_READY` with a `missing` or `partial` gap before the change merges → `/ac:run <plan>` to reopen it; descoping happens there, on the user's decision
 - `NOT_READY` from a failing gate or a `contradicts` gap → `/ac:fix <failing gate>`; before the change merges, the user may route a `contradicts` gap to `/ac:run <plan>` instead, so the fix lands as a Convergence task
 - `NOT_READY` after the change merged → a new change through `/ac:spec`, or `/ac:fix` for a defect
 - `NOT_READY` because the spec itself is wrong or drifted, before the change merges → `/ac:run <plan>` to [amend](../../skills/work-planning/references/spec-contract.md#amending-after-approval) the spec on the user's decision; after the merge, a new change through `/ac:spec`
 - `INCONCLUSIVE` → name the blocked gate and what would unblock it, then stop
 
-Name exactly one recommendation. Never fix failures inside this command.
+Name exactly one recommendation. Never fix failures inside this command. When this run removed a verification summary, also say that the removal is an uncommitted deletion: the user commits it with the repair as a normal commit before the next `/ac:verify <plan>`, and a fixup commit is squashed before that run, because an autosquash after it makes the summary stale.
 
 Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the verdict's recommendation, for example:
 
@@ -94,9 +97,12 @@ Under the recommendation, add a `/goal` line as the [next-step reference](../../
 - `/ac:run <plan>`, to amend the spec → `/goal the amended entries of <spec-path> have evidence and /ac:verify reports READY`
 - `/ac:fix` → `/goal <failing gate> passes and /ac:verify reports READY`
 - `/ac:spec` → `/goal <spec-path> records the change with no open [NEEDS CLARIFICATION] marker`
+- `/ac:verify <plan>` → `/goal /ac:verify <plan> reports READY and writes the verification summary`, set after the user commits when the tree had uncommitted changes
+
+When this run wrote a verification summary, set the `/ac:pr` goal after the user commits the summary; when a PR is already open, the recommendation is the user's commit and push, so add no `/goal` line.
 
 ## Boundaries
 
-- Verification only — do not fix failures here; route them to `/ac:fix`. The evidence record, ledger events, and the work item's `state.json` (created with the item, or its `updated_at` refreshed) are the only writes.
+- Verification only — do not fix failures here; route them to `/ac:fix`. The evidence record, ledger events, and the work item's `state.json` (created with the item, or its `updated_at` refreshed) are the only writes, with one exception: the [verification summary](../../skills/work-planning/references/spec-contract.md#verification-summary) is the one project file this command writes or removes, and only in a run scoped to the plan.
 - Never report `READY` with a failing or skipped required gate, or with a spec criterion lacking evidence; a recorded `WAIVED` check is not skipped, and a struck-through descoped entry needs no evidence.
 - Do not weaken, skip, or mark tests as expected-failure to force a green result.

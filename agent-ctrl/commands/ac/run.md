@@ -65,12 +65,12 @@ Per-task status with evidence and commit hashes when committed, the final verifi
 
 Close the turn by mapping the execution outcome to one command:
 
-- All tasks complete, evidence green → `/ac:verify` for the independent readiness gate
+- All tasks complete, evidence green → `/ac:verify` for the independent readiness gate; for a spec-linked plan, `/ac:verify <plan>`, because only that run writes the verification summary
 - A gate failed or a defect surfaced → `/ac:fix <symptom>`
 - The change crosses a risk boundary and needs an independent pass → `/ac:review`
 - Blocked on a plan defect or owner-decision → state the blocker and stop
 
-After a clean verify, the delivery path is `/ac:pr`; with `commits: none`, commit first through the `git-workflow` skill's COMMIT mode on request. Never push or open a PR without explicit authorization.
+After a clean verify, the delivery path is `/ac:pr`; with `commits: none`, commit first through the `git-workflow` skill's COMMIT mode on request. A spec-linked plan with uncommitted changes takes another order, because the [verification summary](../../skills/work-planning/references/spec-contract.md#verification-summary) is written only for a committed state: commit on request first, then `/ac:verify <plan>`, then commit the summary on request, then `/ac:pr`. Never push or open a PR without explicit authorization.
 
 Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the outcome's recommendation, for example:
 
@@ -78,6 +78,8 @@ Under the recommendation, add a `/goal` line as the [next-step reference](../../
 - `/ac:fix` → `/goal <symptom> no longer reproduces and /ac:verify reports READY`
 - `/ac:review` → `/goal /ac:review reports approve or approve-with-nits for <plan-path>`
 - `/ac:pr`, as the delivery path after a clean verify → `/goal every check on the draft PR for <branch> is green`
+
+For a spec-linked plan with uncommitted changes, set the `/ac:verify` goal after the user commits.
 
 ## Boundaries
 

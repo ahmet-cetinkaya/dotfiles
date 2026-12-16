@@ -79,7 +79,7 @@ Events: `run_started`, `run_resumed`, `run_reopened`, `task_started`, `check`, `
 
 ## Evidence records
 
-Capture real output — command logs, HTTP responses, screenshots, data readbacks — under `evidence/`. Records that summarize a verification or a code review go under `reports/` and cite the raw files in `evidence/`. A verification writes `reports/<stamp>-verify.md` with one section per gate or criterion:
+Capture real output — command logs, HTTP responses, screenshots, data readbacks — under `evidence/`. Records that summarize a verification or a code review go under `reports/` and cite the raw files in `evidence/`. A `/ac:verify <plan>` run also writes or removes the committed [verification summary](../../work-planning/references/spec-contract.md#verification-summary), only under the conditions of that section; the summary holds pointers and no raw output. A verification writes `reports/<stamp>-verify.md`, which opens with the line `Verdict: <READY | NOT_READY | INCONCLUSIVE>` and has one section per gate or criterion:
 
 - **Tested** — the exact command or action and the surface it drove.
 - **Observed** — the actual observable and the artifact path holding the raw output.

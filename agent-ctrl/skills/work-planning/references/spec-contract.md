@@ -10,6 +10,7 @@ specs/changes/<NNNN>-<slug>/SPEC.md     # change spec: one new feature or one de
 specs/changes/<NNNN>-<slug>/checklists/ # requirements.md quality record and optional domain checklists
 specs/changes/<NNNN>-<slug>/{research.md,data-model.md,contracts/}  # design, written by /ac:plan when needed
 specs/changes/archive/<NNNN>-<slug>/    # shipped changes, immutable once merged
+specs/changes/archive/<NNNN>-<slug>/verification.md  # verification summary, written by /ac:verify <plan> on READY
 specs/changes/parked/<NNNN>-<slug>/     # parked changes, not in flight
 ```
 
@@ -45,7 +46,7 @@ Lifecycle values are `draft`, `approved`, `in_progress`, `shipped`, and `parked`
 - After approval, the text of an entry changes only by an [amendment](#amending-after-approval), and an entry leaves only by [Descoping](#descoping); the spec is not returned to `draft` for either.
 - The session running `/ac:run` changes `approved → in_progress` when the linked plan starts, and `in_progress → shipped` only in the ship step, after the rest of the plan's final verification passes.
 - A `shipped` change is merged into its living spec and moved under `archive/` by the [ship step](#ship-step). A change is **merged** when the PR that delivers it to the final target has merged: the work item's PR, or under phased delivery the final umbrella PR, whose head is the umbrella branch the work item records. Find it with `gh pr list --head '<branch>' --base '<target>' --author '@me' --state merged --json number,mergedAt`, where `<target>` is the final target (the repository's default branch unless the plan names another), both names checked and quoted as in the archive sweep. Count only a PR whose `mergedAt` is later than the work item's `started_at`, because an earlier PR from a reused branch name predates this work; the archive sweep compares `updated_at` instead, because it also requires that nothing was written after the merge. An empty result means not merged; ask the user only when `gh` is unavailable or the work item has no `branch`.
-- Until it has merged, a shipped change can be **reopened**: when `/ac:verify` records a `missing` or `partial` gap, the user routes a `contradicts` gap or a review or PR finding to its plan, or the user amends it, the session running `/ac:run` sets `shipped → in_progress` and moves the directory back to `specs/changes/<NNNN>-<slug>/`; the plan reopens per the [plan contract](plan-contract.md), and both reopen only within the plan contract's Convergence limit. If that directory already exists, the session resumes it and never overwrites it. A reopen is refused while another shipped change on the same branch modifies this change's IDs.
+- Until it has merged, a shipped change can be **reopened**: when `/ac:verify` records a `missing` or `partial` gap, the user routes a `contradicts` gap or a review or PR finding to its plan, or the user amends it, the session running `/ac:run` sets `shipped → in_progress` and moves the directory back to `specs/changes/<NNNN>-<slug>/`; the plan reopens per the [plan contract](plan-contract.md), and both reopen only within the plan contract's Convergence limit. The reopen also removes the verification summary of the change (see [Verification summary](#verification-summary)). If that directory already exists, the session resumes it and never overwrites it. A reopen is refused while another shipped change on the same branch modifies this change's IDs.
 - Archived specs are immutable once merged: new behavior is a new change (`/ac:spec`), and a defect goes to `/ac:fix`.
 - Only the user's decision parks a change: set `status: parked`, fill `parked:`, and move the directory to `specs/changes/parked/`. A parked change is never planned or run: parking it sets every linked plan that is not `completed` to `blocked`, with the park as the blocker. Unparking is also the user's decision: move the directory back, clear `parked:`, and set `draft`, so the user approves it again.
 
@@ -164,6 +165,69 @@ A reopened `in_progress` change whose History entry exists only on its unmerged 
 
 `/ac:run` final verification, `/ac:verify`, and `/ac:pr` treat drift on the delivered change as a failing gate. Drift on any other change is reported, never fixed silently; repairing an existing project's specs is the user's decision.
 
+## Verification summary
+
+A verification summary is the committed record of how a shipped change was proven: `specs/changes/archive/<NNNN>-<slug>/verification.md`. Its rows are pointers; raw output stays under `.agents/work/<id>/evidence/`.
+
+Only a `/ac:verify` run writes or removes the summary, and only a run scoped to the plan, in the step that writes its evidence record; the one other removal is a reopen by `/ac:run`. The executor that runs the gate writes it itself, never through a `worker`. The readiness passes inside `/ac:fix` and `/ac:pr-address` never write or remove it. Every other project file stays read-only for a verification.
+
+The run writes the summary when all of these hold:
+
+1. The run is scoped to a plan whose `spec:` names the change: `/ac:verify <plan>`. A run without a scope, or scoped to a path or a spec path, writes and removes nothing.
+2. The verdict is `READY`.
+3. The change is `shipped`. Under phased delivery this is the final umbrella verification.
+4. The change has not [merged](#frontmatter), tested on the work item of the linked plan. When `gh` is unavailable or the test gives no answer, the run does not ask the user: it writes nothing, removes nothing, and gives the reason in its Output.
+5. The working tree of the project root has no uncommitted change, so that the summary can name the commit it verified. The run checks this at its start with `git status --porcelain -- . ':(exclude).agents/work' ':(exclude).agents/archive'`, where an untracked file that is not ignored counts, and writes only when `HEAD` is still the same commit at its end.
+
+When a condition does not hold for a spec-linked change, a `READY` run writes no summary and gives the reason in the Summary line of its Output. When only condition 1 fails and a work item on the current branch has a spec-linked plan, the reason names `/ac:verify <plan>` for that plan.
+
+The summary has this form:
+
+```markdown
+# Verification summary
+
+- Verdict: READY
+- Verified: <YYYY-MM-DD> by `/ac:verify`
+- Revision: <full commit hash of HEAD>
+
+## Criteria
+
+| Criterion | What was checked | How | Result |
+| --- | --- | --- | --- |
+| FR-001 (<short title>) | <behavior exercised> | <test name or command> | PASS — <observable> |
+| ~~SC-003~~ | — | — | descoped → <where it went> |
+
+## Gates
+
+| Gate | How | Result |
+| --- | --- | --- |
+
+## Waived
+
+<criterion — check — owner, date, reason; or "none">
+```
+
+- One row per `FR-###`, `SC-###`, `US<n>/S<k>`, and `PB-<n>`, each with its short title; another change's entry carries its qualified ID.
+- "How" is a test name or a command that a reader can run again, with paths relative to the project root.
+- No cell of the file holds a secret, a credential, personal data from a readback, an absolute local path, or a path into `.agents/`. Summarize and redact an observable as the evidence record does; when a command cannot be written without a secret, describe the action.
+- A descoped entry keeps its row and cites the move. A `WAIVED` check is listed under Waived.
+- The title carries no change number, so a renumber of the directory needs no edit of the file.
+
+The summary exists only while the latest plan-scoped verification of the change was `READY`:
+
+- A run that meets the five conditions overwrites it.
+- A `/ac:verify <plan>` run that reports `NOT_READY` or `INCONCLUSIVE` for the same unmerged change removes it and says so in its Output. The removal is an uncommitted deletion: commit it before the next `/ac:verify <plan>`, or that run fails condition 5.
+- A `READY` run that fails only condition 5 leaves an existing summary as it is; its Revision line then decides in `/ac:pr`.
+- A reopen removes it together with the move of the directory.
+- After the change has merged, it is immutable with its directory.
+
+`/ac:pr` judges a summary by its Revision line:
+
+- **Missing:** `verification.md` is not in the change's directory, or it has no readable Revision line.
+- **Stale:** the Revision commit is not an ancestor of `HEAD`, or a file outside `specs/` changed since that commit. From the project root, with each call standalone: `git merge-base --is-ancestor <revision> HEAD` must succeed, and `git diff --name-only <revision> HEAD -- . ':(exclude)specs'` must print nothing.
+
+The test has three limits. A change under `specs/` after the Revision commit is not detected. A later `NOT_READY` from a run that is not scoped to the plan leaves a current summary in place. A rebase, a squash, or an autosquash of fixup commits after the verified commit leaves the Revision commit outside the branch history: before the gate the summary is then stale, so squash fixups before `/ac:verify <plan>`; after the gate, `/ac:pr` does not check again after its own rebase.
+
 ## Living spec merge
 
 On ship, the session running `/ac:run` applies the change to `specs/<capability>/SPEC.md`. The body is organized by topic headings a reader recognizes, never by change:
@@ -173,7 +237,7 @@ On ship, the session running `/ac:run` applies the change to `specs/<capability>
 - REMOVED entries are deleted.
 - Struck-through descoped entries are not carried over, and PRESERVED statements are dropped (they described the unchanged baseline).
 
-The living spec keeps the same body sections minus Clarifications and Deviations; checklists stay with the archived change. `## History` is the only per-change list: one `<NNNN>-<slug> — <date>` line per change.
+The living spec keeps the same body sections minus Clarifications and Deviations; checklists and the verification summary stay with the archived change. `## History` is the only per-change list: one `<NNNN>-<slug> — <date>` line per change.
 
 A re-ship after a reopen merges by qualified ID: it replaces this change's entries, adds the missing ones, deletes the entries this change added earlier but no longer has, restores the entries it no longer modifies or removes from `git show origin/<base>:specs/<capability>/SPEC.md` (`<base>` is the final target that **merged** names; run `git fetch origin <base>` first), and keeps the change's one History line with the new date.
 
