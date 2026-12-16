@@ -75,7 +75,11 @@ Close the turn by naming what follows the documentation, when anything does:
 
 Name at most one recommendation. Publishing remains a separate, authorized step.
 
-Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal /ac:verify reports READY`.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the recommendation, for example:
+
+- `/ac:changelog` → `/goal every changelog target lists the notes for <range>`
+- `/ac:fix` → `/goal <symptom> no longer reproduces and /ac:verify reports READY`
+- `/ac:verify` → `/goal /ac:verify reports READY`
 
 ## Boundaries
 

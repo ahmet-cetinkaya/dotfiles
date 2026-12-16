@@ -63,7 +63,12 @@ When the plan is hard to take in from the file alone — phased delivery, many c
 
 Say plainly that `/ac:run` requires explicit approval — writing the plan is not approval — and, when `commits` is not `none`, that approval also authorizes the listed local commits.
 
-Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal every task in <plan-path> is done and /ac:verify reports READY`, set after the user approves the plan.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the recommendation, for example:
+
+- `/ac:plan-review` → `/goal /ac:plan-review reports VALID for <plan-path>`
+- `/ac:run` → `/goal every task in <plan-path> is done and /ac:verify reports READY`, set after the user approves the plan
+- `/ac:spec` → `/goal <spec-path> has no open [NEEDS CLARIFICATION] marker and its requirements checklist passes`
+- `/ac:doc <plan-path> --type explainer`, when offered → `/goal .agents/work/<slug>/plan.explain.html exists`
 
 ## Boundaries
 

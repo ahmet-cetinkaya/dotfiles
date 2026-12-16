@@ -74,7 +74,7 @@ Close the turn by naming the delivery step, without performing it:
 
 Name exactly one recommendation. Never tag, publish, or release from this command.
 
-Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal /ac:verify reports READY`.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal /ac:verify reports READY` after `/ac:verify`. The tagging and publishing step needs the user's authorization, so it gets no `/goal` line.
 
 ## Boundaries
 

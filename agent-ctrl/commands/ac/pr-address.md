@@ -81,7 +81,12 @@ Close the turn by mapping the feedback state to one command:
 
 Name exactly one recommendation. Commit, push, replies, and thread resolution each stay separately authorized.
 
-Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal every actionable comment on PR <number> is addressed and /ac:verify reports READY`.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the recommendation, for example:
+
+- `/ac:verify` → `/goal every actionable comment on PR <number> is addressed and /ac:verify reports READY`
+- `/ac:run <plan>` → `/goal every Convergence task in <plan> is done and /ac:verify reports READY`
+- `/ac:fix` → `/goal <failing check> passes and /ac:verify reports READY`
+- `/ac:plan` → `/goal <plan-path> exists with no open owner-decisions`
 
 ## Boundaries
 

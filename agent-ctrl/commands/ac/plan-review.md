@@ -115,7 +115,12 @@ Close the turn by mapping the verdict to one command:
 
 Name exactly one recommendation. Never approve or execute the plan yourself.
 
-Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal every task in <plan-path> is done and /ac:verify reports READY`, set after the user approves the plan.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the verdict's recommendation, for example:
+
+- `VALID` → `/goal every task in <plan-path> is done and /ac:verify reports READY`, set after the user approves the plan
+- `VALID` that needs `--deep` → `/goal /ac:plan-review <plan-path> --deep reports VALID`
+- `VALID_WITH_CHANGES` or `INVALID` → `/goal <plan-path> carries the required amendments and /ac:plan-review reports VALID`
+- Gap in the spec → `/goal <spec-path> has no open [NEEDS CLARIFICATION] marker and its requirements checklist passes`
 
 ## Boundaries
 

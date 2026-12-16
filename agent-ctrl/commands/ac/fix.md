@@ -82,7 +82,11 @@ Close the turn by mapping the fix outcome to one command:
 
 Name exactly one recommendation. Committing remains a separate, authorized step.
 
-Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal <failing check> passes and /ac:verify reports READY`.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the outcome's recommendation, for example:
+
+- `/ac:verify` → `/goal <failing check> passes and /ac:verify reports READY`
+- `/ac:review` → `/goal /ac:review --area <lens> reports approve or approve-with-nits`
+- `/ac:plan` → `/goal <plan-path> exists with no open owner-decisions`
 
 ## Boundaries
 

@@ -70,7 +70,13 @@ When the spec is large or hard to review from the file alone, also offer `/ac:do
 
 Name exactly one recommendation. Never chain commands automatically.
 
-Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal <plan-path> exists with no open owner-decisions`, set after the user approves the spec.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the recommendation, for example:
+
+- Refine → `/goal <spec-path> has no open [NEEDS CLARIFICATION] marker and its requirements checklist passes`
+- `--checklist <domain>` → `/goal the <domain> checklist for <spec-path> exists and every item passes or names its gap`
+- `/ac:plan` → `/goal <plan-path> exists with no open owner-decisions`, set after the user approves the spec
+- `/ac:research` → `/goal /ac:research returns an Adopt, Extend, Compose, or Build recommendation for <question>`
+- `/ac:doc <spec-path> --type explainer`, when offered → `/goal explain.html exists next to <spec-path>`
 
 ## Boundaries
 

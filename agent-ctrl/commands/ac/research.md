@@ -41,7 +41,10 @@ Close the turn by naming the single best next command for the decision you reach
 
 Name exactly one recommendation. Never chain commands automatically.
 
-Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal /ac:verify reports READY for <request>`.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the decision's recommendation, for example:
+
+- `/ac:plan` → `/goal <plan-path> exists with no open owner-decisions`
+- `/ac:run` → `/goal /ac:verify reports READY for <request>`
 
 ## Boundaries
 

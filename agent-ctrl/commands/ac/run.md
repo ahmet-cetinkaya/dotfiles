@@ -72,7 +72,12 @@ Close the turn by mapping the execution outcome to one command:
 
 After a clean verify, the delivery path is `/ac:pr`; with `commits: none`, commit first through the `git-workflow` skill's COMMIT mode on request. Never push or open a PR without explicit authorization.
 
-Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal /ac:verify reports READY for <plan-path>`.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the outcome's recommendation, for example:
+
+- `/ac:verify` → `/goal /ac:verify reports READY for <plan-path>`
+- `/ac:fix` → `/goal <symptom> no longer reproduces and /ac:verify reports READY`
+- `/ac:review` → `/goal /ac:review reports approve or approve-with-nits for <plan-path>`
+- `/ac:pr`, as the delivery path after a clean verify → `/goal every check on the draft PR for <branch> is green`
 
 ## Boundaries
 

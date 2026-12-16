@@ -115,7 +115,13 @@ Close the turn by mapping the verdict to one command:
 
 Name exactly one primary recommendation. Never apply fixes from this command.
 
-Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal <finding> is fixed and /ac:verify reports READY`.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the verdict's recommendation, for example:
+
+- `/ac:run <plan>` → `/goal every Convergence task in <plan> is done and /ac:verify reports READY`
+- `/ac:fix` → `/goal <finding> is fixed and /ac:verify reports READY`
+- `/ac:plan` → `/goal <plan-path> exists with no open owner-decisions`
+- `/ac:verify` → `/goal /ac:verify reports READY`
+- An optional follow-up under `approve-with-nits` → its command and `/goal <nit> is fixed and /ac:verify reports READY`
 
 ## Boundaries
 

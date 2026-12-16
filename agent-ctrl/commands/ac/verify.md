@@ -85,7 +85,13 @@ Close the turn by mapping the verdict to one command:
 
 Name exactly one recommendation. Never fix failures inside this command.
 
-Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal <failing gate> passes and /ac:verify reports READY`.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the verdict's recommendation, for example:
+
+- `/ac:pr` → `/goal every check on the draft PR for <branch> is green`
+- `/ac:review` → `/goal /ac:review reports approve or approve-with-nits`
+- `/ac:run <plan>` → `/goal every Convergence task in <plan> is done and /ac:verify reports READY`
+- `/ac:fix` → `/goal <failing gate> passes and /ac:verify reports READY`
+- `/ac:spec` → `/goal <spec-path> records the change with no open [NEEDS CLARIFICATION] marker`
 
 ## Boundaries
 

@@ -230,7 +230,13 @@ After the report block, close the turn by naming the single best next command:
 
 Name exactly one recommendation. Never mark the PR ready, merge, or deploy.
 
-Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, for example `/goal every check on PR <number> is green`.
+Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the recommendation, for example:
+
+- `/ac:review` → `/goal /ac:review <number> reports approve or approve-with-nits and every check on PR <number> is green`
+- `/ac:pr-address` → `/goal every actionable comment on PR <number> is addressed and /ac:verify reports READY`
+- `/ac:fix` → `/goal <failing check> passes and /ac:verify reports READY`
+
+The ready-for-review step is the user's, so it gets no `/goal` line.
 
 ---
 
