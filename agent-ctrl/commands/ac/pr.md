@@ -62,7 +62,7 @@ Run each `git` call standalone.
 | Clean working dir | no uncommitted changes | **STOP**: "Uncommitted changes — commit or stash first." |
 | Has commits ahead | `git log origin/<base>..HEAD` not empty | **STOP**: "No commits ahead of `<base>`. Nothing to PR." |
 | No pending fixups | no local `fixup!` or `amend!` commits | **STOP**: request confirmation to autosquash local fixups, rerun checks, then continue. |
-| No existing PR | `gh pr list --head <branch>` empty | **STOP**: "PR already exists: #<n>. `gh pr view <n> --web`." |
+| No existing PR | `gh pr list --head <branch>` empty | **STOP**: "PR already exists: #<n>." Open it in the browser as Phase 5 says. |
 | Spec and ADR numbers | no `<NNNN>-<slug>` that `--diff-filter=A` adds reuses a number that `ls-tree` lists in the same space with a different slug: spec changes across `specs/changes/`, `archive/`, and `parked/`, or ADRs in `docs/adr/`; a missing `origin/<base>` fails as for "Has commits ahead" | **STOP**: name both paths and propose a number above the highest in both the local tree and the `ls-tree` output. On the user's confirmation, renumber per the spec contract's Layout rule (an ADR: rename the file and rewrite its citations); the user commits, then reruns `/ac:pr`. |
 | Test gate | repo test command passes (`npm test`, `pytest`, …) | **STOP** with the failure output. |
 | Spec lifecycle | every spec-linked work item on this branch with a `completed` plan has its ship step in HEAD, and the change it delivers has no lifecycle drift (work-planning spec contract) | **STOP**: name the spec and the missing step; run the ship step, commit, and rerun. |
@@ -186,13 +186,13 @@ gh pr checks --json name,status,conclusion
 
 Run each call alone. A non-zero exit from `gh pr checks` (no checks yet, pending, or failing checks) does not fail this phase; report its output and exit status in Phase 6.
 
-Once `gh pr view` confirms the draft PR, open it in the user's browser:
+Once `gh pr view` confirms the draft PR, always open it in the user's browser with `gh`, which works the same on every platform (it uses `GH_BROWSER`, `BROWSER`, `gh config get browser`, or the system default):
 
 ```bash
-gh pr view <number> --web
+gh pr view <number> --web --repo <owner>/<repo>
 ```
 
-Only after creation is confirmed, never for a PR that was not created. If it fails or the environment is headless, do not retry; print the URL in the report instead.
+Pass `--repo`, so the call does not depend on the shell's working directory; run outside a repository, `gh pr view` without it fails. This step is required, not optional: only after creation is confirmed, never for a PR that was not created. When the "No existing PR" check stops on an existing PR, open that PR the same way. Skip it only when the session has no display (a remote or headless session); then say so and print the URL. If the command exits non-zero, do not retry; report its error and print the URL.
 
 ---
 
@@ -211,7 +211,7 @@ Archive skipped: <items with reasons, or "none">
 Spec drift: <specs the branch touches but does not deliver that have lifecycle drift, or "none">
 
 Next:
-  gh pr view <number> --web   → reopen in browser (already opened once in Phase 5)
+  gh pr view <number> --web --repo <owner>/<repo>   → reopen in browser (already opened once in Phase 5)
   /ac:review <number>         → review the PR
   /ac:pr-address              → address incoming review feedback
   gh pr ready <number>        → mark ready when checks pass
