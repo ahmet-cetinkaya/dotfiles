@@ -16,6 +16,21 @@ if [[ -f "$HOME/Configs/zsh/.env" ]]; then
   set +a
 fi
 
+## OmniRoute gateway: the two values come from agent-ctrl's .env, so there is one source.
+# The omniroute-image skill reads them. Other keys in that file stay out of the environment.
+if [[ -r "$HOME/.agent-ctrl/.env" ]]; then
+  while IFS='=' read -r env_key env_value; do
+    case $env_key in
+      OMNIROUTE_BASE_URL | OMNIROUTE_AUTH_TOKEN)
+        env_value=${env_value#[\"\']}
+        env_value=${env_value%[\"\']}
+        export "$env_key=$env_value"
+        ;;
+    esac
+  done <"$HOME/.agent-ctrl/.env"
+  unset env_key env_value
+fi
+
 ## Global Tools
 export GPG_TTY=$(tty)
 export PATH="$PATH:$HOME/.bun/bin"

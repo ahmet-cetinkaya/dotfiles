@@ -34,7 +34,7 @@ Open the saved file and look at it before reporting. Describe the prompt in Engl
 | `OMNIROUTE_AUTH_TOKEN` | Gateway token. Falls back to `ANTHROPIC_AUTH_TOKEN`. Never print it. |
 | `OMNIROUTE_IMAGE_MODELS` | Comma-separated chain, best first. Default: `codex/gpt-image-2.5-flare,antigravity/gemini-3.1-flash-image`. |
 
-Codex and other tools that do not set these variables need them exported in the shell.
+`zsh/common.zshrc` exports both from the catalog `.env` in every new shell, so Codex and `agy` sessions find them. Claude Code needs no export.
 
 ## Model notes
 
