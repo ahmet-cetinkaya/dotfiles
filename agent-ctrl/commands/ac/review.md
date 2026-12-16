@@ -52,7 +52,7 @@ Collect the files in scope from the target (PR / git diff / path), per the rules
 - **If no area is passed:** ask with a **multi-select** question, listing the areas above with their one-line descriptions. The user picks any subset (selecting all = full review).
 - Inspect what the files do and what changed, and mark every area the content warrants as recommended in the same question, with a one-line reason each (`errors` for new failure paths, `tests` when test files changed, `security` for auth or input handling).
 
-**Ask through the runtime's own question tool, not through chat text.** Use the native interactive prompt the agent runtime provides (in Claude Code: `AskUserQuestion` with `multiSelect: true`), so the areas render as selectable options rather than a list the user has to retype. One option per review area, each carrying its one-line description as the option label/description. If the tool is not in your tool list it may be deferred: load it first (Claude Code: `ToolSearch` with `select:AskUserQuestion`). Fall back to a plain numbered list in chat only after loading was attempted and the runtime still exposes no question tool, and say that you fell back.
+**Ask through the runtime's own question tool, not through chat text.** Use the native interactive prompt the agent runtime provides (in Claude Code: `AskUserQuestion` with `multiSelect: true`), so the areas render as selectable options rather than a list the user has to retype. One option per review area, each carrying its one-line description as the option label/description. When the areas to offer exceed the tool's per-question option limit (in Claude Code, 4 options per question and 4 questions per call), split them across several multi-select questions in the same call — never merge two areas into one option or leave an area out. Correctness is always on, so it is not offered. If the tool is not in your tool list it may be deferred: load it first (Claude Code: `ToolSearch` with `select:AskUserQuestion`). Fall back to a plain numbered list in chat only after loading was attempted and the runtime still exposes no question tool, and say that you fell back.
 
 - **Correctness is always included**, whether or not it was selected.
 - When the diff crosses a risk boundary (auth, persistent or sensitive data, schema or migration, shared API, CI), add `security` and route an independent pass to `advisor` even if it was not selected. State that you did so.
@@ -61,7 +61,9 @@ Collect the files in scope from the target (PR / git diff / path), per the rules
 
 `clean-code` covers test code too (naming, structure, duplication); the top-level `tests` area covers whether tests catch real bugs. Selecting both is valid.
 
-For each selected area, apply its lens to the target files. Run independent areas in parallel where possible. Use `explorer` to establish surrounding context — callers, contracts, and tests — so findings rest on how the code is actually used rather than on the diff in isolation.
+**Every review runs in an independent subagent, never in this session.** The session that orchestrates the review never applies a lens itself, and neither does a session that wrote the code or reviewed it before. Delegate the lenses to fresh-context, read-only reviewers (in Claude Code: `advisor`); split the selected areas across parallel reviewers when that keeps each one focused. Hand each reviewer the target diff and files, the original request, and its areas, and nothing that anchors it: not the author's reasoning, not the plan's decisions offered as justification, not an earlier review's verdict or findings. The orchestrating session only resolves the target, asks for the areas, verifies each returned finding against the code, consolidates, and records which reviewer ran which areas. If no subagent can run, stop and report the review as not run; never fall back to reviewing in this session.
+
+For each selected area, the reviewer applies its lens to the target files. Run independent areas in parallel where possible. Use `explorer` to establish surrounding context — callers, contracts, and tests — so findings rest on how the code is actually used rather than on the diff in isolation.
 
 Reviewers may use **`serena`** for symbol-level navigation and **`codegraph`** for call paths and blast-radius analysis on the changed symbols. For the top-level `tests` area, include production code plus its corresponding tests in context and review from a risk-based testing perspective.
 
@@ -83,6 +85,7 @@ Report only findings satisfying the [finding contract](../../skills/risk-review/
 Verdict: <approve | approve-with-nits | request-changes>
 Confidence: <HIGH | MEDIUM | LOW>
 Areas reviewed: <list, noting any auto-added by risk>
+Reviewed by: <subagent type per area group — never this session>
 
 Findings (by severity):
   [CRITICAL|MAJOR|MINOR|NITPICK] [real|noise|investigate] <area> file:line
