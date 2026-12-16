@@ -10,7 +10,7 @@ This is the source catalog applied by [agent-ctrl](https://github.com/ahmet-ceti
 - `rules/`: 2 shared rules, `safety.md` and `clean-code.md`.
 - `profiles/`: 38 optional language, framework, platform, and domain profiles, applied per project; see `docs/profiles/README.md`.
 - `mcps/`: existing MCP definitions, applied globally. The AFFiNE servers are not here: they are local-scoped to the ACBrain project (`projects["/home/ac/Documents/ACBrain"].mcpServers` in `~/.claude.json`) so only sessions in that vault load them.
-- `settings/claude/` and `settings/opencode/`: platform-specific settings copied by apply. `settings/omonative/`: the standalone `oh-my-openagent` config, symlinked (not apply-copied) into `~/.config/opencode/.omo/`.
+- `settings/claude/`, `settings/opencode/`, `settings/codex/`, and `settings/antigravity/`: platform-specific settings copied by apply. `settings/omonative/`: the standalone `oh-my-openagent` config, symlinked (not apply-copied) into `~/.config/opencode/.omo/`.
 - `docs/`: composition indexes and one provenance record per executable artifact. Documentation is kept outside scanned artifact directories.
 
 ## Entry points
@@ -60,6 +60,13 @@ Then apply to the live target without `--path`, for example `agent-ctrl apply cl
 ## Claude settings
 
 The Claude settings and the auto mode guard model are described in [settings/claude/README.md](settings/claude/README.md).
+
+## Codex and Antigravity through OmniRoute
+
+Both read the gateway address and token from `.env` (`OMNIROUTE_BASE_URL`, `OMNIROUTE_AUTH_TOKEN`). The copied files hold the token, like `~/.claude/settings.json`.
+
+- **Codex**: `settings/codex/omniroute.config.toml` becomes `~/.codex/omniroute.config.toml`, a profile. Start it with `codex -p omniroute`. `~/.codex/config.toml` stays untouched, because the Codex apply writes its managed MCP block there. The provider uses `wire_api = "responses"` and `OMNIROUTE_BASE_URL` already ends in `/v1`, so it is used as is.
+- **Antigravity**: `agy` has no base URL setting. Its enterprise gateway mode reads `AGY_LLM_GATEWAY_URL`, `AGY_LLM_GATEWAY_API_KEY`, and `AGY_LLM_GATEWAY_WIRE_PROTOCOL` from the environment, so `settings/antigravity/omniroute-agy.sh` exports them and starts `agy`. Apply copies it to `~/.gemini/omniroute-agy.sh`; the `agy` function in `zsh/common.zshrc` runs it, so `agy` always uses the gateway. It prints a notice that it routes through OmniRoute. `agy-google` starts the original binary with the Google sign-in. Tools do not work in `agy` through any gateway: `agy` sends no tool declarations with wire protocol `openai` ([antigravity-cli #1332](https://github.com/google-antigravity/antigravity-cli/issues/1332)), and OmniRoute's Gemini-native `/v1beta` route also loses them. The model can chat but cannot read files, run commands, or call the image subagent; use `agy-google` for agent work. The wire protocol is `openai`: the Gemini-native `/v1beta` route of OmniRoute forwards OpenAI-format bodies upstream and fails. The `openai` protocol works in `agy` itself, not in `agy acp` (JetBrains, Zed). Both stay on each tool's own models, served by the OmniRoute account pool: `cx/*` for Codex and `agy/*` for Antigravity. The launcher defaults to `agy/gemini-4-hydrogen-sonar` and lists the allowed models in `AGY_LLM_GATEWAY_MODELS`; `--model` overrides the default. List what the pool serves with `curl -s "$OMNIROUTE_BASE_URL/v1/models" -H "Authorization: Bearer $OMNIROUTE_AUTH_TOKEN" | jq -r '.data[].id' | grep '^agy/'`.
 
 ## Claude and OpenCode coexistence
 

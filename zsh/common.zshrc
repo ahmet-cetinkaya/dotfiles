@@ -162,6 +162,13 @@ alias cc='claude'
 claude() { bash "$HOME/.agent-ctrl/settings/claude/launcher.sh" "$@"; }
 # Same, with the Bash sandbox on.
 claude-strict() { bash "$HOME/.agent-ctrl/settings/claude/strict/launcher.sh" "$@"; }
+# Antigravity CLI always runs through OmniRoute: apply copies the launcher, with the gateway values filled in, to ~/.gemini.
+agy() {
+  [[ -t 2 ]] && print -u2 "agy: routing through OmniRoute (agy-google starts the original with Google sign-in)"
+  bash "$HOME/.gemini/omniroute-agy.sh" "$@"
+}
+# The original Antigravity CLI with the Google sign-in, bypassing OmniRoute.
+agy-google() { command agy "$@"; }
 
 ## Startup
 #inshellisense
