@@ -18,7 +18,7 @@ Answers one question with evidence: is the current state actually done and safe 
 
 Run the [legacy check](../../skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout) before any plan or run-state access.
 
-1. **Reflection first** — validate the _task_ was actually accomplished. When a spec is linked (via the plan's `spec:` or the scope argument, a moved path resolving per the spec contract), reflection means a criterion ↔ evidence table: one row per `FR-###`, `SC-###`, user-story scenario, and `PB-<n>` with the action or check that proves it. A checked task or a completion claim is not evidence: assess the current behavior. Classify every gap as `missing` (absent), `partial` (present but not satisfying the criterion), `contradicts` (conflicts with the spec or a project-instruction rule), or `unrequested` (behavior no requirement asks for). A criterion without evidence is an unmet requirement.
+1. **Reflection first** — validate the _task_ was actually accomplished. When a spec is linked (via the plan's `spec:` or the scope argument, a moved path resolving per the spec contract), reflection means a criterion ↔ evidence table: one row per `FR-###`, `SC-###`, `US<n>/S<k>`, and `PB-<n>` with the action or check that proves it. A checked task or a completion claim is not evidence: assess the current behavior. Classify every gap as `missing` (absent), `partial` (present but not satisfying the criterion), `contradicts` (conflicts with the spec or a project-instruction rule), or `unrequested` (behavior no requirement asks for). A criterion without evidence is an unmet requirement, except a struck-through descoped entry: its row cites its move and the decision under the spec's Deviations, and it does not block `READY`.
 2. **Mechanical gate last** — confirm the code is _correct_ (build → type → lint → test → security → diff).
 
 Run reflection before the toolchain: there is no point burning build/test cycles on work that does not satisfy the requirements. Reflection also scopes what "correct" even means for this task.
@@ -60,7 +60,8 @@ Capture the real output of every gate and criterion check under the run state's 
 ```text
 Verdict: READY | NOT_READY | INCONCLUSIVE
 Criteria (when a spec is linked):
-  <FR-###|SC-###|US<n>/<scenario>|PB-n, or <NNNN>/FR-### for another change's entry>: PASS|FAIL|BLOCKED [missing|partial|contradicts] — <action or check + observable>
+  <FR-###|SC-###|US<n>/S<k>|PB-n, or <NNNN>/FR-### for another change's entry>: PASS|FAIL|BLOCKED [missing|partial|contradicts] — <action or check + observable>
+  ~~<ID>~~: descoped → <where it went> — <Deviations entry>
 Drift: <unrequested behavior found in code, spec text the code contradicts, or lifecycle drift on other changes>
 Records: PASS|FAIL|NOT_APPLICABLE — <ship step, ADR status, ARCHITECTURE.md>
 Gates:
@@ -80,7 +81,7 @@ Close the turn by mapping the verdict to one command:
 - `NOT_READY` with a `missing` or `partial` gap before the change merges → `/ac:run <plan>` to reopen it; descoping happens there, on the user's decision
 - `NOT_READY` from a failing gate or a `contradicts` gap → `/ac:fix <failing gate>`; before the change merges, the user may route a `contradicts` gap to `/ac:run <plan>` instead, so the fix lands as a Convergence task
 - `NOT_READY` after the change merged → a new change through `/ac:spec`, or `/ac:fix` for a defect
-- `NOT_READY` because the spec itself is wrong or drifted → `/ac:spec <spec-path>` to record the change, then re-plan
+- `NOT_READY` because the spec itself is wrong or drifted, before the change merges → `/ac:run <plan>` to [amend](../../skills/work-planning/references/spec-contract.md#amending-after-approval) the spec on the user's decision; after the merge, a new change through `/ac:spec`
 - `INCONCLUSIVE` → name the blocked gate and what would unblock it, then stop
 
 Name exactly one recommendation. Never fix failures inside this command.
@@ -90,11 +91,12 @@ Under the recommendation, add a `/goal` line as the [next-step reference](../../
 - `/ac:pr` → `/goal every check on the draft PR for <branch> is green`
 - `/ac:review` → `/goal /ac:review reports approve or approve-with-nits`
 - `/ac:run <plan>` → `/goal every Convergence task in <plan> is done and /ac:verify reports READY`
+- `/ac:run <plan>`, to amend the spec → `/goal the amended entries of <spec-path> have evidence and /ac:verify reports READY`
 - `/ac:fix` → `/goal <failing gate> passes and /ac:verify reports READY`
 - `/ac:spec` → `/goal <spec-path> records the change with no open [NEEDS CLARIFICATION] marker`
 
 ## Boundaries
 
 - Verification only — do not fix failures here; route them to `/ac:fix`. The evidence record, ledger events, and the work item's `state.json` (created with the item, or its `updated_at` refreshed) are the only writes.
-- Never report `READY` with a failing or skipped required gate, or with a spec criterion lacking evidence; a recorded `WAIVED` check is not skipped.
+- Never report `READY` with a failing or skipped required gate, or with a spec criterion lacking evidence; a recorded `WAIVED` check is not skipped, and a struck-through descoped entry needs no evidence.
 - Do not weaken, skip, or mark tests as expected-failure to force a green result.

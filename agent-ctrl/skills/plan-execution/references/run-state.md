@@ -75,7 +75,7 @@ One JSON object per line, appended as events happen:
 {"at": "<ISO-8601>", "event": "check", "task": "3", "check": "unit tests", "status": "PASS", "command": "<exact command>", "observable": "<what proved it>", "artifact": "evidence/<file>"}
 ```
 
-Events: `run_started`, `run_resumed`, `run_reopened`, `task_started`, `check`, `task_completed`, `task_blocked`, `plan_review`, `code_review`, `final_verification`, `run_completed`. Ledgers written before this split use `review` for a plan review; read it as `plan_review`. Statuses follow the evidence contract. A task is `completed` in the plan only after its `task_completed` event cites passing checks; under a commit strategy that event also carries `commit` (hash) and `message`.
+Events: `run_started`, `run_resumed`, `run_reopened`, `task_started`, `check`, `task_completed`, `task_blocked`, `plan_review`, `code_review`, `final_verification`, `run_completed`. Ledgers written before this split use `review` for a plan review; read it as `plan_review`. Statuses follow the evidence contract. A task is `completed` in the plan only after its `task_completed` event cites passing checks, except a task struck through by an amendment, whose event cites the spec's Deviations entry instead (work-planning plan contract); under a commit strategy that event also carries `commit` (hash) and `message`, except for a struck-through task.
 
 ## Evidence records
 

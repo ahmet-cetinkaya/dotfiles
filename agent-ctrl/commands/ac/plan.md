@@ -24,6 +24,8 @@ Run the [legacy check](../../skills/plan-execution/references/run-state.md#migra
 
 Inspect project instructions, existing patterns, configs, and conventions first. An existing convention beats a question every time. Delegate internal discovery to `explorer` and external contracts to `researcher`; route genuine architecture tradeoffs to `advisor`.
 
+In a spec-driven project (its root holds `specs/changes/`), a request without a spec path first runs the work-planning spec contract's [lane triage](../../skills/work-planning/references/spec-contract.md#lane-triage), unless an unmerged spec-linked change owns the work. `CHANGE` goes to `/ac:spec` before any plan. A `BUG` repair too large for `/ac:fix` is planned without a spec, with the agreed entry as an acceptance criterion. `TRIVIAL` is planned as requested.
+
 ### 2. Interview only for what evidence cannot settle
 
 Ask about scope boundaries, intended behavior the code cannot reveal, constraints, and the definition of done. Batch questions — three sharp questions in one message beat nine rounds of one. State inferable assumptions instead of asking about them.
@@ -40,7 +42,7 @@ Keep unresolved user-owned decisions as explicit blockers inside the plan.
 
 ### 4. Plan from a spec
 
-When given a spec path, start only from a spec with `status: approved` and no open `[NEEDS CLARIFICATION]` marker — refuse a draft or a parked spec and point back to `/ac:spec`. When the approved spec lacks `approved_by` or `approved_at`, ask the user to confirm the approval, then write the fields. Write the design artifacts whose condition holds — `research.md`, `data-model.md`, `contracts/` — beside the spec, and reference them from the plan instead of copying them. Record the path as `spec:` in the plan frontmatter, run the Constitution Check against the project's instruction files under Decisions, and add a **Traceability** table mapping every `FR-###`, `SC-###`, and `PB-<n>` to the tasks and evidence that prove it. A criterion with no task is a planning gap; a task with no criterion needs a stated reason.
+When given a spec path, first look for a plan whose `spec:` names this change. When one exists, never write a second plan; handle it by its status, as the plan contract does for an amendment: revise a `draft`; return an `approved` plan that has not started to `draft`, then revise it; for an `in_progress`, `blocked`, or `completed` plan, stop and name `/ac:run <plan>`. A `completed` plan whose change has merged is not this case: new behavior is a new change through `/ac:spec`. Write or revise a plan only from a spec with `status: approved` and no open `[NEEDS CLARIFICATION]` marker — refuse a draft or a parked spec and point back to `/ac:spec`. When the approved spec lacks `approved_by` or `approved_at`, ask the user to confirm the approval, then write the fields. Write the design artifacts whose condition holds — `research.md`, `data-model.md`, `contracts/` — beside the spec, and reference them from the plan instead of copying them. Record the path as `spec:` in the plan frontmatter, run the Constitution Check against the project's instruction files under Decisions, carry each open `- Deferred:` line of the spec into Decisions as an adopted assumption or as a blocker, and add a **Traceability** table mapping every `FR-###`, `SC-###`, `US<n>/S<k>`, and `PB-<n>` to the tasks and evidence that prove it. A criterion with no task is a planning gap; a task with no criterion needs a stated reason.
 
 ### 5. Gap analysis and review gate
 

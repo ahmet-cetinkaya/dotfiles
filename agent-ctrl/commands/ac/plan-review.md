@@ -35,7 +35,7 @@ The advisor does not hash: after it returns, the main session recomputes the bod
 
 Check that the plan names its Goal, Context, Decisions, Scope in/out, numbered tasks, dependencies, per-task acceptance criteria, QA/evidence, and final verification. A draft may contain explicit owner blockers; an approved plan may not. When `commits` is `per-task` or `per-phase`, the Commit strategy section must map every task to one commit with the files it stages and a proposed message.
 
-When the plan carries `spec:`, also run a coverage pass against that spec: the spec must be `approved` with no open `[NEEDS CLARIFICATION]` marker; every `FR-###`, `SC-###`, and `PB-<n>` must appear in the Traceability table with a task and an evidence source; every task must trace to a criterion or state why it exists; and no task may contradict a requirement or a preserved behavior. Report uncovered criteria and unrequested tasks as blocking findings. Then scan spec and plan together for: near-duplicate requirements; vague adjectives or placeholders without an observable; requirements missing an object or a measurable outcome; success criteria that need buildable work (performance, security, availability) but have no task; terminology drift and entities named in one artifact but absent from another, including the design artifacts; data-model rules or contract operations that trace to no requirement; conflicting requirements; and task order that contradicts dependencies. A finding blocks only under the blocking bar in step 6.
+When the plan carries `spec:`, also run a coverage pass against that spec: the spec must be `approved` with no open `[NEEDS CLARIFICATION]` marker; every `FR-###`, `SC-###`, `US<n>/S<k>`, and `PB-<n>` must appear in the Traceability table with a task and an evidence source; every task must trace to a criterion or state why it exists; and no task may contradict a requirement or a preserved behavior. Report uncovered criteria and unrequested tasks as blocking findings. Then scan spec and plan together for: near-duplicate requirements; vague adjectives or placeholders without an observable; requirements missing an object or a measurable outcome; success criteria that need buildable work (performance, security, availability) but have no task; terminology drift and entities named in one artifact but absent from another, including the design artifacts; data-model rules or contract operations that trace to no requirement or that no task cites, and task text that contradicts one; conflicting requirements; and task order that contradicts dependencies. A finding blocks only under the blocking bar in step 6.
 
 ### 2. Bust assumptions
 
@@ -110,7 +110,7 @@ Close the turn by mapping the verdict to one command:
 - `VALID` on a plan that crosses a risk boundary, reviewed without `--deep` → `/ac:plan-review <plan-path> --deep` before approval
 - `VALID_WITH_CHANGES` → apply the amendments via `/ac:plan <request>`, then re-review if the changes were material
 - `INVALID` → `/ac:plan <request>` to redesign from the blocking findings
-- The gap is in the spec, not the plan → `/ac:spec <spec-path>` to refine it first
+- The gap is in the spec, not the plan → state the [amendment](../../skills/work-planning/references/spec-contract.md#amending-after-approval) for the user's decision, then `/ac:plan <spec-path>` to revise the plan
 - `INCONCLUSIVE` → name the missing evidence and stop
 
 Name exactly one recommendation. Never approve or execute the plan yourself.
@@ -120,7 +120,7 @@ Under the recommendation, add a `/goal` line as the [next-step reference](../../
 - `VALID` → `/goal every task in <plan-path> is done and /ac:verify reports READY`, set after the user approves the plan
 - `VALID` that needs `--deep` → `/goal /ac:plan-review <plan-path> --deep reports VALID`
 - `VALID_WITH_CHANGES` or `INVALID` → `/goal <plan-path> carries the required amendments and /ac:plan-review reports VALID`
-- Gap in the spec → `/goal <spec-path> has no open [NEEDS CLARIFICATION] marker and its requirements checklist passes`
+- Gap in the spec → `/goal <plan-path> follows the amended spec with no open owner-decisions`, set after the user decides the amendment
 
 ## Boundaries
 

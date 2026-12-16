@@ -24,15 +24,23 @@ Activate `work-planning` in **Spec First** mode and `technical-writing` for the 
 
 Read the project's instruction files and any living spec under `specs/` for the affected capability. Delegate discovery of current behavior, vocabulary, and constraints to `explorer`; use `researcher` only when an external product or API fact materially shapes the requirements. An existing convention beats a question every time.
 
+Before a new change takes a number, and before you route to `planner`, look in the main session for a change with the same intent under `specs/changes/`, `specs/changes/parked/`, and `specs/changes/archive/`. When one exists, report its path and status and never write a second change spec:
+
+- `draft` → refine it (step 5).
+- `approved` or `in_progress` → amend it, as step 5 says; when the amendment rule refuses the request as a new change, the request is not the same work, so continue with a new change spec.
+- Parked → ask the user about unparking.
+- Archived and not merged → amend it through `/ac:run <plan>`; when the amendment rule refuses the request as a new change, it is not the same work, so continue with a new change spec.
+- Archived and merged → not the same work: new behavior is a new change, so continue.
+
 ### 2. Settle the direction before writing
 
 Write no file until the direction is clear. When the intent arrives as a solution ("add X"), ask what problem it solves and for whom, and restate it as the outcome that matters. When several product directions are plausible, present two to four distinct alternatives with benefits, costs, risks, and reversibility, recommend one, and let the user choose; use `advisor` for a genuine high-impact tradeoff. Ask one focused question at a time and stop as soon as the intent can be specified. If the idea does not survive this step, say so and create nothing.
 
 ### 3. Write the change spec
 
-Create `specs/changes/<NNNN>-<slug>/SPEC.md` following the spec contract: intent, prioritized user stories with a priority reason, an independent test, and Given/When/Then scenarios, `FR-###` requirements in EARS form, the user experience (or `none — no user interface`), key entities when data is involved, measurable `SC-###` success criteria, edge cases, assumptions, and out-of-scope boundaries. If no user flow can be identified, stop and say so instead of writing a spec. Use the contract's `shape: small` when its limits hold, and target the narrowest existing capability. `<NNNN>` is the next unused number across `specs/changes/`, `archive/`, and `parked/`; `<slug>` is two to four kebab-case words.
+Create `specs/changes/<NNNN>-<slug>/SPEC.md` following the spec contract: intent, prioritized user stories with a priority reason, an independent test, and Given/When/Then scenarios, `FR-###` requirements in EARS form, the user experience (or `none — no user interface`), key entities when data is involved, measurable `SC-###` success criteria, edge cases, assumptions, and out-of-scope boundaries. If no user flow can be identified, stop and say so instead of writing a spec; a change with no observable behavior change is the exception and uses the contract's small form for it. Use the contract's `shape: small` when its limits hold, and target the narrowest existing capability. `<NNNN>` is the next unused number across `specs/changes/`, `archive/`, and `parked/`; `<slug>` is two to four kebab-case words.
 
-When the change alters an existing capability, write the requirements as `ADDED`, `MODIFIED`, and `REMOVED` deltas against the living spec, citing existing entries by their [qualified IDs](../../skills/work-planning/references/spec-contract.md#requirement-ids), and add at least two `PRESERVED` statements naming behavior that must keep working.
+When the change alters an existing capability, write the requirements as `ADDED`, `MODIFIED`, and `REMOVED` deltas against the living spec, citing existing entries by their [qualified IDs](../../skills/work-planning/references/spec-contract.md#requirement-ids), and add at least two `PRESERVED` statements naming behavior that must keep working. For behavior that has no living-spec entry yet, follow the contract's rule: `ADDED`, plus `PRESERVED` statements observed from the current code.
 
 Adopt defensible defaults and record them under Assumptions. Mark only what a default cannot settle with `[NEEDS CLARIFICATION: …]`, at most three.
 
@@ -42,7 +50,7 @@ Run the requirements checklist and the hostile-reader pass from the spec quality
 
 ### 5. Refine an existing spec
 
-When given a spec path, follow the spec quality reference's refinement protocol: rate the coverage taxonomy, ask at most five questions one at a time for `Partial` or `Missing` areas, write each answer into the owning section and the `## Clarifications` log immediately, list unresolved high-impact areas as Deferred, and re-evaluate `checklists/requirements.md`. A spec that is `approved` or later is not refined in place; new behavior is a new change, and removing scope follows the spec contract's Descoping rule.
+When given a spec path, follow the spec quality reference's refinement protocol: rate the coverage taxonomy, ask at most five questions one at a time for `Partial` or `Missing` areas, write each answer into the owning section and the `## Clarifications` log immediately, list unresolved high-impact areas as Deferred, and re-evaluate `checklists/requirements.md`. A spec that is `approved` or later is not refined in place, and the planner never amends it. Until the change merges, an entry of it changes only by an [amendment](../../skills/work-planning/references/spec-contract.md#amending-after-approval), on the user's decision: the main session amends an `approved` spec whose plan has not started, and `/ac:run <plan>` amends an `in_progress` or `shipped` one. New behavior is a new change, and removing scope follows the spec contract's Descoping rule.
 
 ### 6. Domain checklist on request
 
@@ -63,6 +71,7 @@ Close the turn with the spec path and the recommended next command:
 - Markers, failing checklist items, or `Partial` areas remain → answer them, or `/ac:spec <spec-path>` to refine
 - The spec touches a high-risk domain (security, privacy, data, accessibility) and needs a reviewer pass → `/ac:spec <spec-path> --checklist <domain>`
 - Spec is complete and you agree with it → approve it, then `/ac:plan <spec-path>`
+- The spec is `approved` or later and an entry must change before the merge → state the amendment for the user's decision; for an `approved` spec whose plan has not started, the main session applies it, then `/ac:plan <spec-path>` to revise the plan; an `in_progress` or `shipped` spec takes it through `/ac:run <plan>`
 - A solution or library choice blocks the intent → `/ac:research <question>` first
 - The direction could not be settled → state the blocking owner-decision and stop
 
@@ -75,6 +84,7 @@ Under the recommendation, add a `/goal` line as the [next-step reference](../../
 - Refine → `/goal <spec-path> has no open [NEEDS CLARIFICATION] marker and its requirements checklist passes`
 - `--checklist <domain>` → `/goal the <domain> checklist for <spec-path> exists and every item passes or names its gap`
 - `/ac:plan` → `/goal <plan-path> exists with no open owner-decisions`, set after the user approves the spec
+- `/ac:run <plan>`, to amend an `in_progress` or `shipped` spec → `/goal the amended entries of <spec-path> have evidence and /ac:verify reports READY`
 - `/ac:research` → `/goal /ac:research returns an Adopt, Extend, Compose, or Build recommendation for <question>`
 - `/ac:doc <spec-path> --type explainer`, when offered → `/goal explain.html exists next to <spec-path>`
 

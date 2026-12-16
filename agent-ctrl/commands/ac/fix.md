@@ -33,6 +33,8 @@ Route out of scope early:
 - New feature, component, API, or service → **`/ac:plan`** then **`/ac:run`**.
 - Broad refactor, cleanup, or quality pass → **`/ac:review`** for findings, then a scoped plan or fix per finding.
 
+In a spec-driven project (its root holds `specs/changes/`), for work that no unmerged spec-linked change owns, run the work-planning spec contract's [lane triage](../../skills/work-planning/references/spec-contract.md#lane-triage) before the first edit and state the verdict. `BUG` and `TRIVIAL` continue here; for `BUG`, the agreed entry is the acceptance criterion. `CHANGE` is not a defect: stop without an edit and route to **`/ac:spec`**. Work that such a change owns is not triaged and continues here.
+
 ### 2. Diagnose and fix
 
 Run the skill's loop. Do not change code before the causal chain from trigger to first invalid state to symptom is stated. On top of the loop:
@@ -61,6 +63,7 @@ Committing is not part of the fix flow; it requires its own authorization. When 
 
 ```text
 Problem: <what was broken>
+Lane: <BUG|CHANGE|TRIVIAL with its evidence, or the owning change; omit when the project is not spec-driven>
 Root Cause: <causal chain with file:line references>
 Evidence/Reproduction: <test, command, log, or repro path>
 Fix Applied: <minimal change, or "diagnosis only">
@@ -78,6 +81,7 @@ Close the turn by mapping the fix outcome to one command:
 - Fix verified and scoped → `/ac:verify` for the full readiness gate
 - Fix touches risky logic and had no independent pass → `/ac:review --area <lens>`
 - Root cause found but the repair is large or architectural → `/ac:plan <request>`
+- The lane triage returned `CHANGE` → `/ac:spec <intent>`; no edit was made
 - Still unresolved after three materially different approaches → report the blocker and stop
 
 Name exactly one recommendation. Committing remains a separate, authorized step.
@@ -87,6 +91,7 @@ Under the recommendation, add a `/goal` line as the [next-step reference](../../
 - `/ac:verify` → `/goal <failing check> passes and /ac:verify reports READY`
 - `/ac:review` → `/goal /ac:review --area <lens> reports approve or approve-with-nits`
 - `/ac:plan` → `/goal <plan-path> exists with no open owner-decisions`
+- `/ac:spec` → `/goal <spec-path> has no open [NEEDS CLARIFICATION] marker and its requirements checklist passes`
 
 ## Boundaries
 

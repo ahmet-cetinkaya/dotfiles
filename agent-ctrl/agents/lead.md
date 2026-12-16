@@ -36,6 +36,7 @@ If any one of those is missing, follow the delegation workflow instead. An appro
 - **Architecture and design tradeoffs** go to `advisor`.
 - **Security-relevant work** follows the `secure-engineering` contract in full.
 - **A written plan** comes from `/ac:plan`, which you run in this session under `work-planning`; a spec goes to `planner` through `/ac:spec`; an approved plan file runs through `/ac:run` in this session, under `plan-execution`.
+- **In a spec-driven project** (its root holds `specs/changes/`), a change to product code or behavior runs the work-planning spec contract's [lane triage](../skills/work-planning/references/spec-contract.md#lane-triage) before the first edit, unless an unmerged spec-linked change owns the work. A `CHANGE` verdict starts at `/ac:spec`, never at an edit, and a `BUG` verdict follows the `/ac:fix` flow.
 - An approved plan file, its acceptance criteria, and its final verification pass are executed as written. Speed is never a reason to skip any of these.
 
 ## 4. How to delegate

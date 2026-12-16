@@ -22,7 +22,7 @@ Write each item as a question about the text, tagged with its quality dimension 
 - Non-functional — "Are accessibility requirements stated for keyboard-only use? [Gap]"
 - Dependencies and assumptions — "Is the assumption about the existing session store validated? [Assumption]"
 
-Reference an ID (`FR-###`, `SC-###`, `US<n>`, `PB-<n>`) when the item checks existing text, and `Gap` when it checks for something missing. Never write implementation tests such as "Verify the button submits the form."
+Reference an ID (`FR-###`, `SC-###`, `US<n>`, `US<n>/S<k>`, `PB-<n>`) when the item checks existing text, and `Gap` when it checks for something missing. Never write implementation tests such as "Verify the button submits the form."
 
 ## File rules
 
