@@ -1,6 +1,6 @@
 ---
 name: omniroute-image
-description: Generate an image through the OmniRoute gateway's OpenAI-compatible images endpoint and save it as a PNG. Use whenever the user asks to create, draw, or illustrate an image and no built-in image tool is available, for example in Codex or Antigravity through the gateway. Not for editing existing images and not for charts or diagrams that code can render.
+description: Generate an image through the OmniRoute gateway's OpenAI-compatible images endpoint and save it as an image file. Use whenever the user asks to create, draw, or illustrate an image and no built-in image tool is available, for example in Codex or Antigravity through the gateway. Not for editing existing images and not for charts or diagrams that code can render.
 ---
 
 # omniroute-image
@@ -19,7 +19,7 @@ The user asks for a new picture, illustration, logo draft, or visual, and the se
 ## Run
 
 ```bash
-bash <skill-directory>/scripts/generate.sh "<prompt>" <output.png>
+bash <skill-directory>/scripts/generate.sh "<prompt>" <output-file>
 ```
 
 `<skill-directory>` is the folder that holds this `SKILL.md`, for example `~/.claude/skills/omniroute-image`. The script prints `ok: <model> -> <file>` on success, one `skip:` line per model that failed, and exits 1 when all fail.
@@ -40,7 +40,7 @@ Codex and other tools that do not set these variables need them exported in the 
 
 Verified against the gateway on 2026-12-16:
 
-- `antigravity/gemini-3.1-flash-image` works and returns a 1024×1024 PNG as `b64_json`.
+- `antigravity/gemini-3.1-flash-image` works and returns a 1024×1024 image as `b64_json`, in JPEG format. The file keeps the returned format whatever its extension says, so name it `.jpg`.
 - `codex/*` image models return 400 `No credentials for image provider: codex` until the gateway's Codex connection has image access. The script skips them and moves on.
 - `openrouter/*` returns 402 (no credits), and `nvidia/*` and `huggingface/*` FLUX and SDXL return 410 (retired).
 
