@@ -1,12 +1,20 @@
 # ccstatusline
 
-Status line setup for the ccstatusline tool.
+Status line setup for the ccstatusline tool. Claude Code runs it through `statusLine` in `settings/claude/settings.json`.
 
 | File | Purpose |
 | --- | --- |
-| `settings.json` | ccstatusline's own config (widgets, layout, colors). The live copy is `~/.config/ccstatusline/settings.json`, which should link here. |
+| `settings.json` | ccstatusline's own config (widgets, layout, colors). |
 | `quota.sh` | Custom Command widget that prints the OmniRoute quota left (5h, 7d) for the provider behind the current model. |
 
-The widget path inside `settings.json` is `/home/ac/.agent-ctrl/settings/claude/ccstatusline/quota.sh`. `~/.agent-ctrl` links to the catalog working tree (`nixos/modules/apps/ai/agents.nix`), so the path stays valid after a clone.
+## Live file is a symlink
 
-`agent-ctrl apply claude` also renders this folder to `~/.claude/ccstatusline/`. That copy is not read by ccstatusline; the file it reads is the `~/.config` link.
+ccstatusline reads `~/.config/ccstatusline/settings.json`. That path is a symlink to this folder's `settings.json`, so an edit here is live at once and `agent-ctrl apply` is not needed for it. To recreate the link:
+
+```sh
+ln -sfn ~/Configs/agent-ctrl/settings/claude/ccstatusline/settings.json ~/.config/ccstatusline/settings.json
+```
+
+`agent-ctrl apply claude` also renders this folder to `~/.claude/ccstatusline/`. Nothing reads that copy.
+
+`quota.sh` is called as `sh $HOME/.agent-ctrl/settings/claude/ccstatusline/quota.sh`. `~/.agent-ctrl` links to the catalog working tree, so the path stays valid after a clone.

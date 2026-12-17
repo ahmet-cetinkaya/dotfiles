@@ -37,6 +37,33 @@
         }
       },
       {
+        "id": "c1a4e0b2-7d3f-4c58-9a21-5e8b6f0d1a01",
+        "type": "cache-hit-rate",
+        "metadata": {
+          "hide": "empty"
+        },
+        "merge": true
+      },
+      {
+        "id": "c1a4e0b2-7d3f-4c58-9a21-5e8b6f0d1a04",
+        "type": "custom-text",
+        "customText": " ",
+        "merge": true
+      },
+      {
+        "id": "c1a4e0b2-7d3f-4c58-9a21-5e8b6f0d1a02",
+        "type": "cache-timer",
+        "metadata": {
+          "ttlSeconds": "3600",
+          "hide": "empty",
+          "symbolHot": "",
+          "symbolFresh": "",
+          "symbolDraining": "",
+          "symbolUrgent": "",
+          "symbolCold": ""
+        }
+      },
+      {
         "id": "5",
         "type": "total-speed",
         "color": "magenta"
@@ -54,7 +81,7 @@
   "flexMode": "full-minus-40",
   "compactThreshold": 60,
   "colorLevel": 2,
-  "defaultSeparator": " ",
+  "defaultSeparator": "\u2005·",
   "defaultPaddingSide": "both",
   "inheritSeparatorColors": false,
   "globalBold": false,
