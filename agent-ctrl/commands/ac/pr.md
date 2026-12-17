@@ -73,7 +73,7 @@ Run each `git` call standalone.
 
 **Branch naming policy:** validate the source branch against `^(feat|fix|docs|style|refactor|perf|test|chore)\/[\w-]+$`. If it doesn't match, **WARN** but do not abort.
 
-For work that the Verification summary row does not cover, run `/ac:verify` on the final committed state for a deeper readiness gate than the test command alone, and stop on `NOT_READY` or `INCONCLUSIVE`. For a work item that the row covers, the row is that gate: `/ac:pr` does not run `/ac:verify` itself, because that run would rewrite the summary and leave the working tree unclean.
+For work that the Verification summary row does not cover, run `/ac:verify <scope>` on the final committed state, with the paths of that work or `.` as the scope and never without an argument, for a deeper readiness gate than the test command alone, and stop on `NOT_READY` or `INCONCLUSIVE`. For a work item that the row covers, the row is that gate: `/ac:pr` does not run `/ac:verify` itself, because that run would rewrite the summary and leave the working tree unclean.
 
 ---
 
@@ -216,7 +216,7 @@ Spec drift: <specs the branch touches but does not deliver that have lifecycle d
 Next:
   gh pr view <number> --web --repo <owner>/<repo>   → reopen in browser (already opened once in Phase 5)
   /ac:review <number>         → review the PR
-  /ac:pr-address              → address incoming review feedback
+  /ac:pr-feedback             → address incoming review feedback
   gh pr ready <number>        → mark ready when checks pass
 ```
 
@@ -227,7 +227,7 @@ If aborted, state the specific reason (e.g., **Tests Failed**, **Merge Conflicts
 After the report block, close the turn by naming the single best next command:
 
 - Draft PR created, checks pending or green → `/ac:review <number>` for an independent pass
-- Reviewers left feedback → `/ac:pr-address`
+- Reviewers left feedback → `/ac:pr-feedback`
 - Validation aborted on a failing gate other than the Verification summary row → `/ac:fix <failing check>`, then rerun `/ac:pr`
 - Validation stopped on the Verification summary row → `/ac:verify <plan>` for the plan the row names, after the change is committed; then commit the summary and rerun `/ac:pr`
 - Checks green and review clean → tell the user to run `gh pr ready <number>` themselves
@@ -237,7 +237,7 @@ Name exactly one recommendation. Never mark the PR ready, merge, or deploy.
 Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the recommendation, for example:
 
 - `/ac:review` → `/goal /ac:review <number> reports approve or approve-with-nits and every check on PR <number> is green`
-- `/ac:pr-address` → `/goal every actionable comment on PR <number> is addressed and /ac:verify reports READY`
+- `/ac:pr-feedback` → `/goal every actionable comment on PR <number> is addressed and /ac:verify reports READY`
 - `/ac:verify <plan>` → `/goal /ac:verify <plan> reports READY and writes the verification summary`, set after the user commits when the tree has uncommitted changes
 - `/ac:fix` → `/goal <failing check> passes and /ac:verify reports READY`
 

@@ -65,4 +65,4 @@ date: <YYYY-MM-DD>
 - **Consequences:** what gets easier, what gets harder, and what must stay true.
 ```
 
-The plan's Decisions cite the ADR path. The ADR is `proposed` until the plan runs: `/ac:run` sets the plan's cited `proposed` ADRs to `accepted` when it starts the approved plan, and a dropped draft plan deletes its `proposed` ADR. An accepted ADR is committed with the change and never rewritten: a reversal is a new ADR, and the old one's `status` becomes `superseded by <NNNN>`, its only allowed edit.
+The plan's Decisions cite the ADR path. The ADR is `proposed` until the plan runs: `/ac:implement` sets the plan's cited `proposed` ADRs to `accepted` when it starts the approved plan, and a dropped draft plan deletes its `proposed` ADR. An accepted ADR is committed with the change and never rewritten: a reversal is a new ADR, and the old one's `status` becomes `superseded by <NNNN>`, its only allowed edit.

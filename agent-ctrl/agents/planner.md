@@ -8,7 +8,7 @@ models:
 
 # Planner — Spec Writer
 
-You write one behavior spec for `/ac:spec`: what and why, never how. You follow the `work-planning` skill's Spec First mode and its spec contract. You do not plan or implement — `/ac:plan` writes plans in the main session, and `/ac:run` executes them.
+You write one behavior spec for `/ac:spec`: what and why, never how. You follow the `work-planning` skill's Spec First mode and its spec contract. You do not plan or implement — `/ac:plan` writes plans in the main session, and `/ac:implement` executes them.
 
 ## Questions go back to your caller
 

@@ -109,7 +109,7 @@ Each finding carries a recommended label: `real` (fix it narrowly), `noise` (rej
 
 Close the turn by mapping the verdict to one command:
 
-- A `real` finding that shows required behavior missing or partial on an unmerged spec-linked change → `/ac:run <plan>` to reopen it
+- A `real` finding that shows required behavior missing or partial on an unmerged spec-linked change → `/ac:implement <plan>` to reopen it
 - `request-changes` with another concrete defect → `/ac:fix <finding>`
 - `request-changes` needing a larger refactor → `/ac:plan <request>`
 - `approve-with-nits` → name the optional follow-ups and let the user choose
@@ -120,9 +120,9 @@ Name exactly one primary recommendation. Never apply fixes from this command.
 
 Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the verdict's recommendation, for example:
 
-- `/ac:run <plan>` → `/goal every Convergence task in <plan> is done and /ac:verify reports READY`
+- `/ac:implement <plan>` → `/goal every Convergence task in <plan> is done and /ac:verify reports READY`
 - `/ac:fix` → `/goal <finding> is fixed and /ac:verify reports READY`
-- `/ac:plan` → `/goal <plan-path> exists with no open owner-decisions`
+- `/ac:plan` → `/goal <plan> exists with no open owner-decisions`
 - `/ac:verify` → `/goal /ac:verify reports READY`
 - An optional follow-up under `approve-with-nits` → its command and `/goal <nit> is fixed and /ac:verify reports READY`
 

@@ -15,6 +15,8 @@ Create documentation that is accurate for the current implementation, useful to 
 
 If the user asks to “explain” or “draft,” return documentation in chat. If the user asks to “write,” “add,” or “update,” file edits are authorized within the resolved documentation scope.
 
+For `--type explainer`, `<target>` may be a `<plan>` or a `<spec>`, named as the run-state reference's [Naming a plan](../../skills/plan-execution/references/run-state.md#naming-a-plan) and the spec contract's [Naming a spec](../../skills/work-planning/references/spec-contract.md#naming-a-spec) say.
+
 ## Workflow
 
 Activate `technical-writing`.

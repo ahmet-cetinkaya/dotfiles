@@ -10,7 +10,7 @@ specs/changes/<NNNN>-<slug>/SPEC.md     # change spec: one new feature or one de
 specs/changes/<NNNN>-<slug>/checklists/ # requirements.md quality record and optional domain checklists
 specs/changes/<NNNN>-<slug>/{research.md,data-model.md,contracts/}  # design, written by /ac:plan when needed
 specs/changes/archive/<NNNN>-<slug>/    # shipped changes, immutable once merged
-specs/changes/archive/<NNNN>-<slug>/verification.md  # verification summary, written by /ac:verify <plan> on READY
+specs/changes/archive/<NNNN>-<slug>/verification.md  # verification summary, written by a plan-scoped /ac:verify on READY
 specs/changes/parked/<NNNN>-<slug>/     # parked changes, not in flight
 ```
 
@@ -18,8 +18,12 @@ All spec artifacts live under `specs/` at the project root; only work items live
 
 - `<capability>` is a short kebab-case domain name (`auth`, `billing`, `export`). `changes` is reserved and cannot be a capability name. A brand-new capability is created by the first change that ships to it.
 - `<NNNN>` is a four-digit sequence: the highest number found under `specs/changes/` (including `archive/` and `parked/`) plus one. Never reuse a number. When `/ac:pr` finds the number already taken on the base branch, the change takes the next free number before its first merge, the one time a number changes: rename the directory and rewrite every reference to the old number (the plan's `spec:`, qualified IDs in the living spec, other change specs, and the Traceability table, and the History line).
-- Spec directories stay outside `.agents/work/`; `/ac:run` selects plans by globbing `.agents/work/*/plan.md`.
+- Spec directories stay outside `.agents/work/`; the plan-execution run-state reference's [Naming a plan](../../plan-execution/references/run-state.md#naming-a-plan) says how a command finds a plan under `.agents/work/*/plan.md`.
 - The design files beside a spec are the plan's, not the spec's; [design artifacts](design-artifacts.md) defines when each is written.
+
+### Naming a spec
+
+A command that takes a spec writes the argument `<spec>`. `<spec>` is a path to a `SPEC.md` or to its directory, a change number (`2` or `0002`), or `<NNNN>-<slug>`. A number or a name is searched under `specs/changes/`, `specs/changes/archive/`, and `specs/changes/parked/` together. One match: the command uses it and prints the resolved path. More than one: an error that lists the matches. None: an error. A living spec under `specs/<capability>/` is named by its path only.
 
 ## Frontmatter
 
@@ -44,9 +48,9 @@ Lifecycle values are `draft`, `approved`, `in_progress`, `shipped`, and `parked`
 - `/ac:spec` writes and revises `draft`.
 - Only explicit user approval changes `draft → approved`. On that message the main session, never a subagent, writes `status: approved`, `approved_at`, and `approved_by`: the approver the message names (for example "god for the owner"), otherwise the repository's `git config user.name`. An approved spec without these fields is confirmed with the user before it is planned or run, and the fields are then written; existing specs are not migrated. Approval covers the intent, not the risky operations a later plan may propose.
 - After approval, the text of an entry changes only by an [amendment](#amending-after-approval), and an entry leaves only by [Descoping](#descoping); the spec is not returned to `draft` for either.
-- The session running `/ac:run` changes `approved → in_progress` when the linked plan starts, and `in_progress → shipped` only in the ship step, after the rest of the plan's final verification passes.
+- The session running `/ac:implement` changes `approved → in_progress` when the linked plan starts, and `in_progress → shipped` only in the ship step, after the rest of the plan's final verification passes.
 - A `shipped` change is merged into its living spec and moved under `archive/` by the [ship step](#ship-step). A change is **merged** when the PR that delivers it to the final target has merged: the work item's PR, or under phased delivery the final umbrella PR, whose head is the umbrella branch the work item records. Find it with `gh pr list --head '<branch>' --base '<target>' --author '@me' --state merged --json number,mergedAt`, where `<target>` is the final target (the repository's default branch unless the plan names another), both names checked and quoted as in the archive sweep. Count only a PR whose `mergedAt` is later than the work item's `started_at`, because an earlier PR from a reused branch name predates this work; the archive sweep compares `updated_at` instead, because it also requires that nothing was written after the merge. An empty result means not merged; ask the user only when `gh` is unavailable or the work item has no `branch`.
-- Until it has merged, a shipped change can be **reopened**: when `/ac:verify` records a `missing` or `partial` gap, the user routes a `contradicts` gap or a review or PR finding to its plan, or the user amends it, the session running `/ac:run` sets `shipped → in_progress` and moves the directory back to `specs/changes/<NNNN>-<slug>/`; the plan reopens per the [plan contract](plan-contract.md), and both reopen only within the plan contract's Convergence limit. The reopen also removes the verification summary of the change (see [Verification summary](#verification-summary)). If that directory already exists, the session resumes it and never overwrites it. A reopen is refused while another shipped change on the same branch modifies this change's IDs.
+- Until it has merged, a shipped change can be **reopened**: when `/ac:verify` records a `missing` or `partial` gap, the user routes a `contradicts` gap or a review or PR finding to its plan, or the user amends it, the session running `/ac:implement` sets `shipped → in_progress` and moves the directory back to `specs/changes/<NNNN>-<slug>/`; the plan reopens per the [plan contract](plan-contract.md), and both reopen only within the plan contract's Convergence limit. The reopen also removes the verification summary of the change (see [Verification summary](#verification-summary)). If that directory already exists, the session resumes it and never overwrites it. A reopen is refused while another shipped change on the same branch modifies this change's IDs.
 - Archived specs are immutable once merged: new behavior is a new change (`/ac:spec`), and a defect goes to `/ac:fix`.
 - Only the user's decision parks a change: set `status: parked`, fill `parked:`, and move the directory to `specs/changes/parked/`. A parked change is never planned or run: parking it sets every linked plan that is not `completed` to `blocked`, with the park as the blocker. Unparking is also the user's decision: move the directory back, clear `parked:`, and set `draft`, so the user approves it again.
 
@@ -109,8 +113,8 @@ After approval, and until the change has [merged](#frontmatter), the text of a r
 The spec's status decides where the amendment runs:
 
 - `approved`, linked plan not started: the main session that the user is in.
-- `in_progress`: the session running `/ac:run <plan>`.
-- `shipped`: the session running `/ac:run <plan>` reopens the change first, as the lifecycle says, and then amends it. `/ac:spec` never edits a spec under `archive/`.
+- `in_progress`: the session running `/ac:implement <plan>`.
+- `shipped`: the session running `/ac:implement <plan>` reopens the change first, as the lifecycle says, and then amends it. `/ac:spec` never edits a spec under `archive/`.
 
 That session applies the amendment in this order:
 
@@ -120,7 +124,7 @@ That session applies the amendment in this order:
 4. Re-evaluate the items of `checklists/requirements.md` that the change touches.
 5. Apply the plan delta.
 
-The amended text carries no open `[NEEDS CLARIFICATION]` marker. The spec keeps its status, `approved_by`, and `approved_at`. An amendment that adds a user story, changes the capability, or breaks the [Size](#size) rule or the small shape's limits is refused: that is a new change spec. Every deviation that `/ac:run` raises ends in one of three decisions: keep the requirement, amend it, or descope it.
+The amended text carries no open `[NEEDS CLARIFICATION]` marker. The spec keeps its status, `approved_by`, and `approved_at`. An amendment that adds a user story, changes the capability, or breaks the [Size](#size) rule or the small shape's limits is refused: that is a new change spec. Every deviation that `/ac:implement` raises ends in one of three decisions: keep the requirement, amend it, or descope it.
 
 ## Requirement format
 
@@ -163,23 +167,23 @@ A change has **lifecycle drift** when any of these holds:
 
 A reopened `in_progress` change whose History entry exists only on its unmerged branch is not drift.
 
-`/ac:run` final verification, `/ac:verify`, and `/ac:pr` treat drift on the delivered change as a failing gate. Drift on any other change is reported, never fixed silently; repairing an existing project's specs is the user's decision.
+`/ac:implement` final verification, `/ac:verify`, and `/ac:pr` treat drift on the delivered change as a failing gate. Drift on any other change is reported, never fixed silently; repairing an existing project's specs is the user's decision.
 
 ## Verification summary
 
 A verification summary is the committed record of how a shipped change was proven: `specs/changes/archive/<NNNN>-<slug>/verification.md`. Its rows are pointers; raw output stays under `.agents/work/<id>/evidence/`.
 
-Only a `/ac:verify` run writes or removes the summary, and only a run scoped to the plan, in the step that writes its evidence record; the one other removal is a reopen by `/ac:run`. The executor that runs the gate writes it itself, never through a `worker`. The readiness passes inside `/ac:fix` and `/ac:pr-address` never write or remove it. Every other project file stays read-only for a verification.
+Only a `/ac:verify` run writes or removes the summary, and only a run scoped to the plan, in the step that writes its evidence record; the one other removal is a reopen by `/ac:implement`. The executor that runs the gate writes it itself, never through a `worker`. The readiness passes inside `/ac:fix` and `/ac:pr-feedback` never write or remove it. Every other project file stays read-only for a verification.
 
 The run writes the summary when all of these hold:
 
-1. The run is scoped to a plan whose `spec:` names the change: `/ac:verify <plan>`. A run without a scope, or scoped to a path or a spec path, writes and removes nothing.
+1. The run is scoped to a plan whose `spec:` names the change: `/ac:verify <plan>`, or a `/ac:verify` without an argument that picked that plan as the run-state reference's [Naming a plan](../../plan-execution/references/run-state.md#naming-a-plan) says. A run that has no plan, that is given an archived plan, or that is scoped to a path or to a spec, writes and removes nothing.
 2. The verdict is `READY`.
 3. The change is `shipped`. Under phased delivery this is the final umbrella verification.
 4. The change has not [merged](#frontmatter), tested on the work item of the linked plan. When `gh` is unavailable or the test gives no answer, the run does not ask the user: it writes nothing, removes nothing, and gives the reason in its Output.
 5. The working tree of the project root has no uncommitted change, so that the summary can name the commit it verified. The run checks this at its start with `git status --porcelain -- . ':(exclude).agents/work' ':(exclude).agents/archive'`, where an untracked file that is not ignored counts, and writes only when `HEAD` is still the same commit at its end.
 
-When a condition does not hold for a spec-linked change, a `READY` run writes no summary and gives the reason in the Summary line of its Output. When only condition 1 fails and a work item on the current branch has a spec-linked plan, the reason names `/ac:verify <plan>` for that plan.
+When a condition does not hold for a spec-linked change, a `READY` run writes no summary and gives the reason in the Summary line of its Output. When only condition 1 fails and a work item on the current branch has a spec-linked plan, the reason names `/ac:verify <plan>` for that plan; this happens when the run was given a scope, or when the branch has more than one eligible plan and none was chosen.
 
 The summary has this form:
 
@@ -216,7 +220,7 @@ The summary has this form:
 The summary exists only while the latest plan-scoped verification of the change was `READY`:
 
 - A run that meets the five conditions overwrites it.
-- A `/ac:verify <plan>` run that reports `NOT_READY` or `INCONCLUSIVE` for the same unmerged change removes it and says so in its Output. The removal is an uncommitted deletion: commit it before the next `/ac:verify <plan>`, or that run fails condition 5.
+- A run scoped to the plan (condition 1) that reports `NOT_READY` or `INCONCLUSIVE` for the same unmerged change removes it and says so in its Output. The removal is an uncommitted deletion: commit it before the next `/ac:verify <plan>`, or that run fails condition 5.
 - A `READY` run that fails only condition 5 leaves an existing summary as it is; its Revision line then decides in `/ac:pr`.
 - A reopen removes it together with the move of the directory.
 - After the change has merged, it is immutable with its directory.
@@ -226,11 +230,11 @@ The summary exists only while the latest plan-scoped verification of the change 
 - **Missing:** `verification.md` is not in the change's directory, or it has no readable Revision line.
 - **Stale:** the Revision commit is not an ancestor of `HEAD`, or a file outside `specs/` changed since that commit. From the project root, with each call standalone: `git merge-base --is-ancestor <revision> HEAD` must succeed, and `git diff --name-only <revision> HEAD -- . ':(exclude)specs'` must print nothing.
 
-The test has three limits. A change under `specs/` after the Revision commit is not detected. A later `NOT_READY` from a run that is not scoped to the plan leaves a current summary in place. A rebase, a squash, or an autosquash of fixup commits after the verified commit leaves the Revision commit outside the branch history: before the gate the summary is then stale, so squash fixups before `/ac:verify <plan>`; after the gate, `/ac:pr` does not check again after its own rebase.
+The test has three limits. A change under `specs/` after the Revision commit is not detected. A later `NOT_READY` from a run that is not scoped to the plan, for example one that was given a path as its scope, leaves a current summary in place. A rebase, a squash, or an autosquash of fixup commits after the verified commit leaves the Revision commit outside the branch history: before the gate the summary is then stale, so squash fixups before `/ac:verify <plan>`; after the gate, `/ac:pr` does not check again after its own rebase.
 
 ## Living spec merge
 
-On ship, the session running `/ac:run` applies the change to `specs/<capability>/SPEC.md`. The body is organized by topic headings a reader recognizes, never by change:
+On ship, the session running `/ac:implement` applies the change to `specs/<capability>/SPEC.md`. The body is organized by topic headings a reader recognizes, never by change:
 
 - ADDED entries go under their topic with their qualified ID.
 - MODIFIED entries replace the prior text in place, keep the ID, and add `(modified by <NNNN>)`.
@@ -243,7 +247,7 @@ A re-ship after a reopen merges by qualified ID: it replaces this change's entri
 
 ### Living spec size
 
-A living spec stays readable for one person: at most 400 lines and at most 30 requirements. A capability names one user-facing area a reader recognizes (`meeting-room`, `task-queue`), not the whole product; `/ac:spec` targets the narrowest existing capability and proposes a new one when none fits. When a merge would push a living spec past either limit, the session running `/ac:run` stops before the merge and proposes a split: the new capabilities, the requirements each receives, and the History entries. The split runs only after the user approves it. Moved requirements keep their text and ID, and the old spec's History records each move as `split → specs/<capability>/SPEC.md`.
+A living spec stays readable for one person: at most 400 lines and at most 30 requirements. A capability names one user-facing area a reader recognizes (`meeting-room`, `task-queue`), not the whole product; `/ac:spec` targets the narrowest existing capability and proposes a new one when none fits. When a merge would push a living spec past either limit, the session running `/ac:implement` stops before the merge and proposes a split: the new capabilities, the requirements each receives, and the History entries. The split runs only after the user approves it. Moved requirements keep their text and ID, and the old spec's History records each move as `split → specs/<capability>/SPEC.md`.
 
 A living spec that is already past a limit does not block a ship: the merge goes ahead, and the first ship that touches it reports it as size drift with a split proposal; size drift is not lifecycle drift and fails no gate. The user's decision is recorded in that spec's History (`split → …`, or `Split: declined <YYYY-MM-DD> — <reason>`), and later ships follow it without asking again.
 
@@ -255,7 +259,7 @@ The plan derived from a spec carries a **Traceability** table: every `FR-###`, `
 
 A project is **spec-driven** when its root holds `specs/changes/`. In a spec-driven project, a change to product code or behavior that no unmerged spec-linked change owns runs this triage before the first edit. In any other project the triage does not apply.
 
-A spec-linked change that has not [merged](#frontmatter) owns the tasks of its plan and every verify gap, review finding, and PR finding on its diff. Owned work is never triaged. It keeps that change's existing routes: `/ac:fix` for a defect; step 4 of `/ac:pr-address` for a PR item that alters no criterion; a Convergence task through the reopen route for a `missing` or `partial` gap or a finding the user routes to the plan; and an [amendment](#amending-after-approval) through `/ac:run <plan>` when it alters a criterion.
+A spec-linked change that has not [merged](#frontmatter) owns the tasks of its plan and every verify gap, review finding, and PR finding on its diff. Owned work is never triaged. It keeps that change's existing routes: `/ac:fix` for a defect; step 4 of `/ac:pr-feedback` for a PR item that alters no criterion; a Convergence task through the reopen route for a `missing` or `partial` gap or a finding the user routes to the plan; and an [amendment](#amending-after-approval) through `/ac:implement <plan>` when it alters a criterion.
 
 Run the tests in this order and stop at the first one that holds:
 
@@ -266,7 +270,7 @@ Run the tests in this order and stop at the first one that holds:
 
 Each verdict has its route:
 
-- `BUG`: `/ac:fix` repairs it, with two exceptions: a repair too large for `/ac:fix` is planned with `/ac:plan`, without a spec, and an item raised in `/ac:pr-address` continues in step 4 of that command. The agreed entry is the acceptance criterion and is cited by its [qualified ID](#requirement-ids). A repair that would alter an agreed entry, or needs a new one, is `CHANGE`. Example: the living spec requires that an export includes archived items, and the export omits them.
+- `BUG`: `/ac:fix` repairs it, with two exceptions: a repair too large for `/ac:fix` is planned with `/ac:plan`, without a spec, and an item raised in `/ac:pr-feedback` continues in step 4 of that command. The agreed entry is the acceptance criterion and is cited by its [qualified ID](#requirement-ids). A repair that would alter an agreed entry, or needs a new one, is `CHANGE`. Example: the living spec requires that an export includes archived items, and the export omits them.
 - `CHANGE`: the invoked command stops, and the work starts at `/ac:spec <intent>`, with `--capability <name>` when a living spec covers the behavior. The spec uses `shape: small` when its limits hold. Example: a request that the export omits archived items, or the rename of a helper that six callers use.
 - `TRIVIAL`: the invoked command continues and touches only what the request names. When the work then proves to alter a criterion or to reach shared code, the session stops and runs the triage again. Example: a typo in a label that one screen uses.
 

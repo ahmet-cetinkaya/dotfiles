@@ -5,7 +5,7 @@ This is the source catalog applied by [agent-ctrl](https://github.com/ahmet-ceti
 ## Inventory
 
 - `agents/`: 7 coordinated `ac-*` agents.
-- `commands/ac/`: 12 explicit workflow commands: `spec`, `plan`, `plan-review`, `run`, `fix`, `research`, `review`, `verify`, `doc`, `changelog`, `pr`, and `pr-address`.
+- `commands/ac/`: 12 explicit workflow commands: `spec`, `plan`, `plan-review`, `implement`, `verify`, `review`, `fix`, `research`, `doc`, `changelog`, `pr`, and `pr-feedback`.
 - `skills/`: 12 skills — eleven with a short routing contract and focused references, plus `skill-creator` vendored verbatim from anthropics/skills (see `docs/skills/skill-creator.md`).
 - `rules/`: 2 shared rules, `safety.md` and `clean-code.md`.
 - `profiles/`: 38 optional language, framework, platform, and domain profiles, applied per project; see `docs/profiles/README.md`.
@@ -15,17 +15,17 @@ This is the source catalog applied by [agent-ctrl](https://github.com/ahmet-ceti
 
 ## Entry points
 
-Ordinary natural-language sessions start with `lead`. It handles small, known work directly and routes specialized work only when needed. Explicit checkpoints are available as `/ac:spec`, `/ac:plan`, `/ac:plan-review`, `/ac:run`, `/ac:fix`, `/ac:research`, `/ac:review`, `/ac:verify`, `/ac:doc`, `/ac:changelog`, `/ac:pr`, and `/ac:pr-address`.
+Ordinary natural-language sessions start with `lead`. It handles small, known work directly and routes specialized work only when needed. Explicit checkpoints are available as `/ac:spec`, `/ac:plan`, `/ac:plan-review`, `/ac:implement`, `/ac:fix`, `/ac:research`, `/ac:review`, `/ac:verify`, `/ac:doc`, `/ac:changelog`, `/ac:pr`, and `/ac:pr-feedback`.
 
-Durable plans live at `.agents/work/<slug>/plan.md`, independent of either provider's private state directories. `/ac:plan` writes `status: draft` but never implements it; only explicit approval changes it to `status: approved`. `/ac:run` starts approved plans, resumes recorded in-progress or resolved-blocked plans, rejects draft/completed/ambiguous plans, and executes clear scoped requests without committing or pushing. Runtime state — resume pointer, notepad, ledger, and captured evidence — lives in the same work folder, and plan-less work uses `.agents/work/<YYYYMMDD>-<scope-slug>/`. Finished work is archived to `.agents/archive/<YYYY>/<id>/` by the start-of-run sweep of `/ac:pr` once its PR is merged. Keep `.agents/work/` and `.agents/archive/` git-ignored: durable design (`research.md`, `data-model.md`, `contracts/`) lives beside the spec under `specs/changes/`. Projects on the earlier layout must be migrated by hand first, as described in [Migrating from the legacy layout](skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout).
+Durable plans live at `.agents/work/<slug>/plan.md`, independent of either provider's private state directories. `/ac:plan` writes `status: draft` but never implements it; only explicit approval changes it to `status: approved`. `/ac:implement` starts approved plans, resumes recorded in-progress or resolved-blocked plans, rejects draft/completed/ambiguous plans, and executes clear scoped requests without committing or pushing. Runtime state — resume pointer, notepad, ledger, and captured evidence — lives in the same work folder, and plan-less work uses `.agents/work/<YYYYMMDD>-<scope-slug>/`. Finished work is archived to `.agents/archive/<YYYY>/<id>/` by the start-of-run sweep of `/ac:pr` once its PR is merged. Keep `.agents/work/` and `.agents/archive/` git-ignored: durable design (`research.md`, `data-model.md`, `contracts/`) lives beside the spec under `specs/changes/`. Projects on the earlier layout must be migrated by hand first, as described in [Migrating from the legacy layout](skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout).
 
-Spec-driven work is optional and adds one artifact upstream of the plan. `/ac:spec` writes a behavior spec (EARS requirements, Given/When/Then scenarios, measurable success criteria) to `specs/changes/<NNNN>-<slug>/SPEC.md`; re-running it on the draft asks targeted clarifying questions. After explicit approval, `/ac:plan <spec-path>` derives the plan with a traceability table, `/ac:plan-review` checks spec coverage, `/ac:run` records deviations in the spec instead of silently changing requirements, and `/ac:verify` demands evidence per criterion. On ship the change's deltas merge into the living spec at `specs/<capability>/SPEC.md` and the change directory is archived unchanged.
+Spec-driven work is optional and adds one artifact upstream of the plan. `/ac:spec` writes a behavior spec (EARS requirements, Given/When/Then scenarios, measurable success criteria) to `specs/changes/<NNNN>-<slug>/SPEC.md`; re-running it on the draft asks targeted clarifying questions. After explicit approval, `/ac:plan <spec>` derives the plan with a traceability table, `/ac:plan-review` checks spec coverage, `/ac:implement` records deviations in the spec instead of silently changing requirements, and `/ac:verify` demands evidence per criterion. On ship the change's deltas merge into the living spec at `specs/<capability>/SPEC.md` and the change directory is archived unchanged.
 
 ## Delegation graph
 
-- `lead` may call planner, executor, worker, explorer, researcher, or advisor. It writes `/ac:plan` plans, runs `/ac:run` plans, and runs the `/ac:fix` loop itself, dispatching workers only for parallel task batches.
+- `lead` may call planner, executor, worker, explorer, researcher, or advisor. It writes `/ac:plan` plans, runs `/ac:implement` plans, and runs the `/ac:fix` loop itself, dispatching workers only for parallel task batches.
 - `planner` writes `/ac:spec` specs and may call explorer, researcher, or advisor only.
-- `executor` serves the `/ac:verify` gate and `/ac:pr-address` fixes, and may call worker, explorer, researcher, or advisor only.
+- `executor` serves the `/ac:verify` gate and `/ac:pr-feedback` fixes, and may call worker, explorer, researcher, or advisor only.
 - `worker`, `explorer`, `researcher`, and `advisor` are leaves and never delegate.
 - No child calls back to `lead`; the graph has no cycle.
 
@@ -56,6 +56,8 @@ agent-ctrl apply opencode --path /tmp/agent-ctrl-opencode --override --no-prompt
 ```
 
 Then apply to the live target without `--path`, for example `agent-ctrl apply claude --override --no-prompt`. The Claude apply replaces `~/.claude/settings.json` with `settings/claude/settings.json`, dropping preferences Claude Code saved there, and merges only `mcpServers` into `~/.claude.json`. Applying to real home configuration is a separate user-authorized action.
+
+After a command, skill, or agent is renamed or removed in the catalog, a plain apply leaves the old rendered file in place. Apply with `--override`, or remove the old file from the target by hand, for example `~/.claude/commands/ac/<old-name>.md`.
 
 ## Claude settings
 

@@ -10,19 +10,19 @@ Challenge a plan before implementation. Surface hidden assumptions, dependency c
 ## Usage
 
 ```
-/ac:plan-review <plan-path | pasted plan>
-/ac:plan-review <plan-path> --deep   # two independent advisor sessions
+/ac:plan-review [plan | pasted plan]   # omit to pick the current branch's plan when exactly one is eligible
+/ac:plan-review <plan> --deep          # two independent advisor sessions
 ```
 
 ## Workflow
 
 Activate `risk-review`. Verify repository claims with direct reads and searches; use `explorer` only when a claim needs a broad search, and `researcher` only for an external API, dependency, platform, or operational assumption the repository cannot settle. Apply `secure-engineering` when risk triggers are present.
 
-Run the [legacy check](../../skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout) before any plan or run-state access.
+Run the [legacy check](../../skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout) before any plan or run-state access. The run-state reference's [Naming a plan](../../skills/plan-execution/references/run-state.md#naming-a-plan) decides which plan the argument names and which is picked when there is none; pasted text of several words is a pasted plan.
 
 ### Two lanes, one advisor session by default
 
-Every round has two lanes. Record the [plan body digest](../../skills/plan-execution/references/run-state.md#plan-body-digest) first.
+Every round has two lanes. Record the [plan body digest](../../skills/plan-execution/references/run-state.md#plan-body-digest) first. A pasted plan has no file, so it has no digest: both lanes read the pasted text, the adversarial lane receives that text verbatim in place of the plan path and the digest, the digest checks below do not apply, and the report writes `none (pasted plan)` for the digest.
 
 - **Executability lane** — step 1, plus: every referenced file, symbol, and command exists; each task can start from what the plan gives it; no tasks contradict each other; every task's QA names a tool, concrete steps, and an expected observable. Approve by default and reject only for true blockers, at most three, each specific and actionable. These checks are mechanical: run them yourself with direct reads and searches — no agent.
 - **Adversarial lane** — steps 2–5, in one `advisor` session that receives only the plan path, the digest, and this lane contract — never your executability findings or conclusions.
@@ -66,7 +66,7 @@ A finding is blocking only when it cites concrete evidence for one of: a conflic
 
 A re-review of an amended plan reruns the executability checks yourself and continues the same advisor session with the new digest and the fix summary when the runtime can continue an agent; it starts a fresh session only when it cannot or the earlier session is gone. A lane that returned `VALID` with no blocker is not rerun unless the fix touched what it approved. The re-review checks only the earlier blocking findings, regressions the fixes introduced, and new findings that meet the blocking bar; it does not rediscover the plan. After three rounds without `VALID`, stop and ask the user to continue, accept, or adjust.
 
-For a plan file, record each lane's verdict, the round, and the digest in the plan's work directory `.agents/work/<slug>/` (`state.json` review receipts and a `plan_review` ledger event). A plan that is already archived gets the verdict, and its receipts go to a new plan-less item (`.agents/work/<YYYYMMDD>-<scope-slug>/`) per the run-state contract's Archive rules; archived items are never edited. Any later change to the plan body invalidates both receipts; before reporting `VALID`, recompute the body digest and require it to match the reviewed digest. `/ac:run` reads the latest receipt when the plan starts. A pasted plan gets the verdict without receipts.
+For a plan file, record each lane's verdict, the round, and the digest in the plan's work directory `.agents/work/<slug>/` (`state.json` review receipts and a `plan_review` ledger event). A plan that is already archived gets the verdict, and its receipts go to a new plan-less item (`.agents/work/<YYYYMMDD>-<scope-slug>/`) per the run-state contract's Archive rules; archived items are never edited. Any later change to the plan body invalidates both receipts; before reporting `VALID`, recompute the body digest and require it to match the reviewed digest. `/ac:implement` reads the latest receipt when the plan starts. A pasted plan gets the verdict without receipts.
 
 ## Output
 
@@ -106,21 +106,21 @@ Executability: <verdict> · Adversarial: <verdict> · Round <n> · Plan sha256 <
 
 Close the turn by mapping the verdict to one command:
 
-- `VALID` → approve the plan, then `/ac:run <plan-path>`
-- `VALID` on a plan that crosses a risk boundary, reviewed without `--deep` → `/ac:plan-review <plan-path> --deep` before approval
+- `VALID` → approve the plan, then `/ac:implement <plan>`
+- `VALID` on a plan that crosses a risk boundary, reviewed without `--deep` → `/ac:plan-review <plan> --deep` before approval
 - `VALID_WITH_CHANGES` → apply the amendments via `/ac:plan <request>`, then re-review if the changes were material
 - `INVALID` → `/ac:plan <request>` to redesign from the blocking findings
-- The gap is in the spec, not the plan → state the [amendment](../../skills/work-planning/references/spec-contract.md#amending-after-approval) for the user's decision, then `/ac:plan <spec-path>` to revise the plan
+- The gap is in the spec, not the plan → state the [amendment](../../skills/work-planning/references/spec-contract.md#amending-after-approval) for the user's decision, then `/ac:plan <spec>` to revise the plan
 - `INCONCLUSIVE` → name the missing evidence and stop
 
 Name exactly one recommendation. Never approve or execute the plan yourself.
 
 Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the verdict's recommendation, for example:
 
-- `VALID` → `/goal every task in <plan-path> is done and /ac:verify reports READY`, set after the user approves the plan
-- `VALID` that needs `--deep` → `/goal /ac:plan-review <plan-path> --deep reports VALID`
-- `VALID_WITH_CHANGES` or `INVALID` → `/goal <plan-path> carries the required amendments and /ac:plan-review reports VALID`
-- Gap in the spec → `/goal <plan-path> follows the amended spec with no open owner-decisions`, set after the user decides the amendment
+- `VALID` → `/goal every task in <plan> is done and /ac:verify reports READY`, set after the user approves the plan
+- `VALID` that needs `--deep` → `/goal /ac:plan-review <plan> --deep reports VALID`
+- `VALID_WITH_CHANGES` or `INVALID` → `/goal <plan> carries the required amendments and /ac:plan-review reports VALID`
+- Gap in the spec → `/goal <plan> follows the amended spec with no open owner-decisions`, set after the user decides the amendment
 
 ## Boundaries
 

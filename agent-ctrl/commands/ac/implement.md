@@ -1,17 +1,17 @@
 ---
-name: ac:run
+name: ac:implement
 description: Execute an approved plan (or resume an in-progress one), or an already-clear scoped request, end to end in the main session — workers only for parallel task batches — with per-task verification and final gates.
 ---
 
-# `/ac:run` — Execute a Plan or Scoped Request
+# `/ac:implement` — Execute a Plan or Scoped Request
 
 Carries an approved plan through to completion with per-task verification. The plan is the contract; execution does not redesign it. A request that is already clear runs the same way without a plan file.
 
 ## Usage
 
 ```
-/ac:run [plan-slug]        # omit to auto-select when exactly one plan is eligible
-/ac:run <scoped request>   # implement an already-clear change without a plan file
+/ac:implement [plan]             # omit to pick the current branch's plan when exactly one is eligible
+/ac:implement <scoped request>   # implement an already-clear change without a plan file
 ```
 
 ## Workflow
@@ -22,9 +22,9 @@ Run the [legacy check](../../skills/plan-execution/references/run-state.md#migra
 
 ### 1. Select and gate the input
 
-After the legacy check passes, the argument is a plan when it equals a slug with `.agents/work/<slug>/plan.md` present, or is a path to such a file. A slug for which `.agents/archive/*/<slug>/plan.md` exists, or a path to such a file, is rejected as `completed` and makes no write — never a direct request. Anything else is a direct request.
+After the legacy check passes, the run-state reference's [Naming a plan](../../skills/plan-execution/references/run-state.md#naming-a-plan) decides whether the argument names a plan, and which plan is picked when there is no argument. An archived plan is rejected as `completed` and makes no write — never a direct request. An argument of several words that names no plan is a direct request.
 
-**Plan.** If several are eligible and none was named, ask. Start only from `status: approved`; resume `in_progress`, or `blocked` after its blocker is resolved. Reject draft, ambiguous, or still-blocked plans. A `completed` plan is accepted in two cases only:
+**Plan.** Start only from `status: approved`; resume `in_progress`, or `blocked` after its blocker is resolved. Reject draft, ambiguous, or still-blocked plans. A `completed` plan is accepted in two cases only:
 
 - **Reopen.** Its work item has not [merged](../../skills/work-planning/references/spec-contract.md#frontmatter), and `/ac:verify` recorded a `missing` or `partial` gap, the user routed a `contradicts` gap or a review or PR finding to it, or the user amends its linked spec. Reopen it per the [plan contract](../../skills/work-planning/references/plan-contract.md), and its linked spec per the spec contract.
 - **Ship only.** It is spec-linked and its ship step has not run. Run only the ship step.
@@ -65,7 +65,7 @@ Per-task status with evidence and commit hashes when committed, the final verifi
 
 Close the turn by mapping the execution outcome to one command:
 
-- All tasks complete, evidence green → `/ac:verify` for the independent readiness gate; for a spec-linked plan, `/ac:verify <plan>`, because only that run writes the verification summary
+- All tasks complete, evidence green → `/ac:verify` for the independent readiness gate; for a spec-linked plan, `/ac:verify <plan>`, which stays scoped to that plan when the branch has more than one
 - A gate failed or a defect surfaced → `/ac:fix <symptom>`
 - The change crosses a risk boundary and needs an independent pass → `/ac:review`
 - Blocked on a plan defect or owner-decision → state the blocker and stop
@@ -74,9 +74,9 @@ After a clean verify, the delivery path is `/ac:pr`; with `commits: none`, commi
 
 Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the outcome's recommendation, for example:
 
-- `/ac:verify` → `/goal /ac:verify reports READY for <plan-path>`
+- `/ac:verify` → `/goal /ac:verify reports READY for <plan>`
 - `/ac:fix` → `/goal <symptom> no longer reproduces and /ac:verify reports READY`
-- `/ac:review` → `/goal /ac:review reports approve or approve-with-nits for <plan-path>`
+- `/ac:review` → `/goal /ac:review reports approve or approve-with-nits for <plan>`
 - `/ac:pr`, as the delivery path after a clean verify → `/goal every check on the draft PR for <branch> is green`
 
 For a spec-linked plan with uncommitted changes, set the `/ac:verify` goal after the user commits.

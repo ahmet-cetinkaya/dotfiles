@@ -10,13 +10,13 @@ Answers one question with evidence: is the current state actually done and safe 
 ## Usage
 
 ```
-/ac:verify                 # verify the current working state
-/ac:verify <scope>         # verify a specific feature, path, or plan's outcome
+/ac:verify                       # verify this branch: its plan when exactly one is eligible; ask when several are; the working state when none is
+/ac:verify <plan | spec | scope> # verify a plan's outcome, a change, or a scope: an existing path, or a feature described in several words
 ```
 
 ## Order of Operations
 
-Run the [legacy check](../../skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout) before any plan or run-state access.
+Run the [legacy check](../../skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout) before any plan or run-state access. The run-state reference's [Naming a plan](../../skills/plan-execution/references/run-state.md#naming-a-plan) decides what the argument names and which plan is picked when there is none; a spec is named as the spec contract's [Naming a spec](../../skills/work-planning/references/spec-contract.md#naming-a-spec) says. A one-word argument that names no plan, no spec, and no existing path is an error: it lists the plans of the current branch, says that a one-word scope must be an existing path, and verifies nothing. Say which plan the run uses, or that it uses none.
 
 1. **Reflection first** — validate the _task_ was actually accomplished. When a spec is linked (via the plan's `spec:` or the scope argument, a moved path resolving per the spec contract), reflection means a criterion ↔ evidence table: one row per `FR-###`, `SC-###`, `US<n>/S<k>`, and `PB-<n>` with the action or check that proves it. A checked task or a completion claim is not evidence: assess the current behavior. Classify every gap as `missing` (absent), `partial` (present but not satisfying the criterion), `contradicts` (conflicts with the spec or a project-instruction rule), or `unrequested` (behavior no requirement asks for). A criterion without evidence is an unmet requirement, except a struck-through descoped entry: its row cites its move and the decision under the spec's Deviations, and it does not block `READY`.
 2. **Mechanical gate last** — confirm the code is _correct_ (build → type → lint → test → security → diff).
@@ -53,12 +53,13 @@ Type checks and tests verify code correctness, not feature correctness. When the
 
 ### 4. Collect the evidence
 
-Capture the real output of every gate and criterion check under the run state's `evidence/` directory — `.agents/work/<slug>/` for a plan, `.agents/work/<YYYYMMDD>-<scope-slug>/` otherwise; an archived plan is verified into a new plan-less item — and write the evidence record (`reports/<stamp>-verify.md`: tested, observed, why enough, omitted), appending a `check` ledger event per gate. Redact secrets before writing. A gate without a captured observable is `BLOCKED`, not `PASS`; a `WAIVED` check cites its ledger event instead. A run scoped to a plan then writes or removes the [verification summary](../../skills/work-planning/references/spec-contract.md#verification-summary) as the spec contract says, also when reflection ended the run before the mechanical gate. A run without that scope writes and removes none, and names `/ac:verify <plan>` in its Summary line when a work item on the current branch has a spec-linked plan.
+Capture the real output of every gate and criterion check under the run state's `evidence/` directory — `.agents/work/<slug>/` for a plan, `.agents/work/<YYYYMMDD>-<scope-slug>/` otherwise; an archived plan is verified into a new plan-less item — and write the evidence record (`reports/<stamp>-verify.md`: tested, observed, why enough, omitted), appending a `check` ledger event per gate. Redact secrets before writing. A gate without a captured observable is `BLOCKED`, not `PASS`; a `WAIVED` check cites its ledger event instead. A run scoped to a plan, named or picked, then writes or removes the [verification summary](../../skills/work-planning/references/spec-contract.md#verification-summary) as the spec contract says, also when reflection ended the run before the mechanical gate. A run without that scope writes and removes none, and names `/ac:verify <plan>` in its Summary line when a work item on the current branch has a spec-linked plan.
 
 ## Output
 
 ```text
 Verdict: READY | NOT_READY | INCONCLUSIVE
+Plan: <slug and status, with "picked" when no argument named it | none>
 Criteria (when a spec is linked):
   <FR-###|SC-###|US<n>/S<k>|PB-n, or <NNNN>/FR-### for another change's entry>: PASS|FAIL|BLOCKED [missing|partial|contradicts] — <action or check + observable>
   ~~<ID>~~: descoped → <where it went> — <Deviations entry>
@@ -81,10 +82,10 @@ Close the turn by mapping the verdict to one command:
 - `READY` for a shipped spec-linked change, but no summary was written because the run was not scoped to the plan → squash local fixup commits on request, then `/ac:verify <plan>`
 - `READY` for a shipped spec-linked change, but no summary was written because of uncommitted changes → commit on request, squash local fixup commits, then `/ac:verify <plan>` again
 - `READY`, the work needs an independent pass first, and neither of the two lines above applies → `/ac:review`; when this run wrote a verification summary, commit it first on request
-- `NOT_READY` with a `missing` or `partial` gap before the change merges → `/ac:run <plan>` to reopen it; descoping happens there, on the user's decision
-- `NOT_READY` from a failing gate or a `contradicts` gap → `/ac:fix <failing gate>`; before the change merges, the user may route a `contradicts` gap to `/ac:run <plan>` instead, so the fix lands as a Convergence task
+- `NOT_READY` with a `missing` or `partial` gap before the change merges → `/ac:implement <plan>` to reopen it; descoping happens there, on the user's decision
+- `NOT_READY` from a failing gate or a `contradicts` gap → `/ac:fix <failing gate>`; before the change merges, the user may route a `contradicts` gap to `/ac:implement <plan>` instead, so the fix lands as a Convergence task
 - `NOT_READY` after the change merged → a new change through `/ac:spec`, or `/ac:fix` for a defect
-- `NOT_READY` because the spec itself is wrong or drifted, before the change merges → `/ac:run <plan>` to [amend](../../skills/work-planning/references/spec-contract.md#amending-after-approval) the spec on the user's decision; after the merge, a new change through `/ac:spec`
+- `NOT_READY` because the spec itself is wrong or drifted, before the change merges → `/ac:implement <plan>` to [amend](../../skills/work-planning/references/spec-contract.md#amending-after-approval) the spec on the user's decision; after the merge, a new change through `/ac:spec`
 - `INCONCLUSIVE` → name the blocked gate and what would unblock it, then stop
 
 Name exactly one recommendation. Never fix failures inside this command. When this run removed a verification summary, also say that the removal is an uncommitted deletion: the user commits it with the repair as a normal commit before the next `/ac:verify <plan>`, and a fixup commit is squashed before that run, because an autosquash after it makes the summary stale.
@@ -93,10 +94,10 @@ Under the recommendation, add a `/goal` line as the [next-step reference](../../
 
 - `/ac:pr` → `/goal every check on the draft PR for <branch> is green`
 - `/ac:review` → `/goal /ac:review reports approve or approve-with-nits`
-- `/ac:run <plan>` → `/goal every Convergence task in <plan> is done and /ac:verify reports READY`
-- `/ac:run <plan>`, to amend the spec → `/goal the amended entries of <spec-path> have evidence and /ac:verify reports READY`
+- `/ac:implement <plan>` → `/goal every Convergence task in <plan> is done and /ac:verify reports READY`
+- `/ac:implement <plan>`, to amend the spec → `/goal the amended entries of <spec> have evidence and /ac:verify reports READY`
 - `/ac:fix` → `/goal <failing gate> passes and /ac:verify reports READY`
-- `/ac:spec` → `/goal <spec-path> records the change with no open [NEEDS CLARIFICATION] marker`
+- `/ac:spec` → `/goal <spec> records the change with no open [NEEDS CLARIFICATION] marker`
 - `/ac:verify <plan>` → `/goal /ac:verify <plan> reports READY and writes the verification summary`, set after the user commits when the tree had uncommitted changes
 
 When this run wrote a verification summary, set the `/ac:pr` goal after the user commits the summary; when a PR is already open, the recommendation is the user's commit and push, so add no `/goal` line.

@@ -1,4 +1,4 @@
-# `/ac:pr-address` composition
+# `/ac:pr-feedback` composition
 
 - **Target and responsibility:** Fetch, validate, classify, implement, and verify actionable feedback on the current PR.
 - **Sources:** current `git-workflow`, `plan-execution`, `readiness-verification`, and safety authorization.

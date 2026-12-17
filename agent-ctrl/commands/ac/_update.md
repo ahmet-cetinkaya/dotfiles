@@ -80,7 +80,7 @@ Run only the chosen ones, each as its own command. Report the exit status.
 ### 6. Verify the live result
 
 - `agent-ctrl agent ls .`, `agent-ctrl command ls .`, and `agent-ctrl skill ls .` report the same counts as step 1.
-- `command grep -c '\.agents/work/' ~/.claude/commands/ac/run.md` is at least `1`.
+- `command grep -c '\.agents/work/' ~/.claude/commands/ac/implement.md` is at least `1`.
 - `command grep -c plansDirectory ~/.claude/settings.json` prints `0`.
 - `command grep -rlE '\.agents/(plans|state)' ~/.claude/agents ~/.claude/commands ~/.claude/skills` lists only the installed `run-state.md` and `commands/ac/_update.md`, the two files that name the legacy paths on purpose.
 - Remind the user that running sessions keep the old catalog loaded until they restart.

@@ -78,7 +78,7 @@ def transcript_metrics(transcript):
 
 
 def run_stage_metrics(transcript):
-    """Metrics of the /ac:run stage that follows a planning case, prefixed to keep them apart."""
+    """Metrics of the /ac:implement stage that follows a planning case, prefixed to keep them apart."""
     if not transcript.is_file():
         return {}
     return {f"run_{key}": value for key, value in transcript_metrics(transcript).items()}

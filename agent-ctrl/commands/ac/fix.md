@@ -29,8 +29,8 @@ Classify the problem: bug, regression, failing test, runtime error, or build fai
 
 Route out of scope early:
 
-- PR review comments → **`/ac:pr-address`**.
-- New feature, component, API, or service → **`/ac:plan`** then **`/ac:run`**.
+- PR review comments → **`/ac:pr-feedback`**.
+- New feature, component, API, or service → **`/ac:plan`** then **`/ac:implement`**.
 - Broad refactor, cleanup, or quality pass → **`/ac:review`** for findings, then a scoped plan or fix per finding.
 
 In a spec-driven project (its root holds `specs/changes/`), for work that no unmerged spec-linked change owns, run the work-planning spec contract's [lane triage](../../skills/work-planning/references/spec-contract.md#lane-triage) before the first edit and state the verdict. `BUG` and `TRIVIAL` continue here; for `BUG`, the agreed entry is the acceptance criterion. `CHANGE` is not a defect: stop without an edit and route to **`/ac:spec`**. Work that such a change owns is not triaged and continues here.
@@ -90,8 +90,8 @@ Under the recommendation, add a `/goal` line as the [next-step reference](../../
 
 - `/ac:verify` → `/goal <failing check> passes and /ac:verify reports READY`
 - `/ac:review` → `/goal /ac:review --area <lens> reports approve or approve-with-nits`
-- `/ac:plan` → `/goal <plan-path> exists with no open owner-decisions`
-- `/ac:spec` → `/goal <spec-path> has no open [NEEDS CLARIFICATION] marker and its requirements checklist passes`
+- `/ac:plan` → `/goal <plan> exists with no open owner-decisions`
+- `/ac:spec` → `/goal <spec> has no open [NEEDS CLARIFICATION] marker and its requirements checklist passes`
 
 ## Boundaries
 

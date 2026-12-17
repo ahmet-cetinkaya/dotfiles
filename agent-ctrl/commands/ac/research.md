@@ -36,15 +36,15 @@ A short recommendation:
 Close the turn by naming the single best next command for the decision you reached:
 
 - `Adopt` / `Compose` and the integration is multi-step → `/ac:plan <request>`
-- `Extend` / `Build` with a clear, small scope → `/ac:run <request>`
+- `Extend` / `Build` with a clear, small scope → `/ac:implement <request>`
 - Decision still contested or evidence insufficient → state what evidence is missing and stop
 
 Name exactly one recommendation. Never chain commands automatically.
 
 Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the decision's recommendation, for example:
 
-- `/ac:plan` → `/goal <plan-path> exists with no open owner-decisions`
-- `/ac:run` → `/goal /ac:verify reports READY for <request>`
+- `/ac:plan` → `/goal <plan> exists with no open owner-decisions`
+- `/ac:implement` → `/goal /ac:verify reports READY for <request>`
 
 ## Boundaries
 
