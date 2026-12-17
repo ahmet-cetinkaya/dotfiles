@@ -1,6 +1,7 @@
 ---
 name: ac:verify
-description: Evidence-based readiness verification of the current state — build, tests, lint, types, and behavior checks with PASS/FAIL/BLOCKED verdicts per gate.
+description: "Give a readiness verdict from evidence, with build, test, lint, type, and behavior checks."
+argument-hint: "[plan | spec | scope]"
 ---
 
 # `/ac:verify` — Verify Readiness

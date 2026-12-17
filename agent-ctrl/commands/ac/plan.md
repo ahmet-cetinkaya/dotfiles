@@ -1,6 +1,7 @@
 ---
 name: ac:plan
-description: Create one decision-complete plan under .agents/work without implementing it. Interviews only for what the repository cannot answer.
+description: "Write one decision-complete plan under .agents/work without implementing it."
+argument-hint: "<request | spec>"
 ---
 
 # `/ac:plan` — Plan Work

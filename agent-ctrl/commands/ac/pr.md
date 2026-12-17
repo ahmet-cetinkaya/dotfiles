@@ -1,6 +1,7 @@
 ---
 name: ac:pr
-description: "Pre-submission analysis + automated draft PR creation via GitHub CLI: validate (tests, conflicts, duplicate-PR), discover (template, artifacts), push, create, verify CI."
+description: "Check the branch, then push it and open a draft pull request with the GitHub CLI."
+argument-hint: "[base-branch]"
 ---
 
 # `/ac:pr` — Create Pull Request

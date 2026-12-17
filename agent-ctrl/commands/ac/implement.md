@@ -1,6 +1,7 @@
 ---
 name: ac:implement
-description: Execute an approved plan (or resume an in-progress one), or an already-clear scoped request, end to end in the main session — workers only for parallel task batches — with per-task verification and final gates.
+description: "Run an approved plan, or a clear scoped request, end to end in the main session with per-task verification."
+argument-hint: "[plan | scoped request]"
 ---
 
 # `/ac:implement` — Execute a Plan or Scoped Request

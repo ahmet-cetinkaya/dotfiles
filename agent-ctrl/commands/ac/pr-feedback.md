@@ -1,6 +1,7 @@
 ---
 name: ac:pr-feedback
-description: Fetch, classify, and address actionable review feedback on the current branch's pull request with scoped fixes and verification. Commit, push, replies, and resolution remain separately authorized.
+description: "Address the review feedback on the current branch's pull request with scoped fixes and verification."
+argument-hint: "[--plan-only]"
 ---
 
 # `/ac:pr-feedback` — Address Pull Request Feedback

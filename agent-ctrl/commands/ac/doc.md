@@ -1,6 +1,7 @@
 ---
 name: ac:doc
-description: Create or update focused documentation for a function, module, API, feature, or operational flow from verified repository behavior and the project's existing documentation style.
+description: "Write or update documentation for a function, module, API, feature, or flow from verified repository behavior."
+argument-hint: "<target> [--type inline|reference|guide|architecture|explainer] [--audience user|developer|operator]"
 ---
 
 # `/ac:doc` — Focused Documentation

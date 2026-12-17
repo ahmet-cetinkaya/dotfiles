@@ -1,6 +1,7 @@
 ---
 name: ac:changelog
-description: Produce evidence-based, user-facing release notes from a selected Git range and synchronize them across the repository's existing changelog targets without releasing or publishing.
+description: "Write user-facing release notes from a Git range and sync them across the repository's changelog targets, without releasing."
+argument-hint: "[from..to | version]"
 ---
 
 # `/ac:changelog` — User-Facing Release Notes

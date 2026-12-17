@@ -1,6 +1,7 @@
 ---
 name: ac:spec
-description: Write or refine one behavior spec (what and why, never how) under specs/changes before any plan. Re-running on an existing spec asks targeted clarifying questions; --checklist writes a requirements-quality checklist for one domain. Only explicit approval makes a spec plannable.
+description: "Write or refine one behavior spec (what and why, never how) under specs/changes, before any plan."
+argument-hint: "<intent | spec> [--capability <name>] [--checklist <domain>]"
 ---
 
 # `/ac:spec` — Specify Behavior

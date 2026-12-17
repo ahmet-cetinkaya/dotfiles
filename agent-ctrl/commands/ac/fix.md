@@ -1,6 +1,7 @@
 ---
 name: ac:fix
-description: Root-cause-driven bug, regression, failing-test, build-failure, and runtime-error fix flow. Diagnose first, reproduce when possible, apply the minimal repair, then verify.
+description: "Diagnose and repair a bug, regression, failing test, build failure, or runtime error at its root cause, then verify."
+argument-hint: "<issue> [--diagnose-only] [--with-review]"
 ---
 
 # `/ac:fix` — Fix a Defect

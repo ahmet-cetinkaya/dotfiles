@@ -1,6 +1,7 @@
 ---
 name: ac:_update
-description: "TEMPORARY update command for the ac commands: moves an existing installation to the new .agents/work layout. Migrates legacy .agents layouts, backs up the live configuration, rehearses agent-ctrl apply in a private sandbox, then applies the updated catalog to the real home configuration after explicit confirmation. Remove it once every project is migrated."
+description: "TEMPORARY. Move an installation to the .agents/work layout, then apply the updated catalog to the home configuration after confirmation."
+argument-hint: "[project-path ...]"
 ---
 
 # `/ac:_update` — Update the `ac` Commands (temporary)

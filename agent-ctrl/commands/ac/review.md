@@ -1,6 +1,7 @@
 ---
 name: ac:review
-description: "Central code-review hub. With no area argument, asks (multi-select) which review areas to run, then applies the matching review lenses and consolidates one severity-ordered report."
+description: "Review code by area in independent sessions and return one severity-ordered report."
+argument-hint: "[target] [--area <area>...]"
 ---
 
 # `/ac:review` — Central Code Review Hub

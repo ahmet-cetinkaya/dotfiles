@@ -1,6 +1,7 @@
 ---
 name: ac:research
-description: Research existing tools, libraries, and patterns before writing code. Search-first; outputs an Adopt/Extend/Compose/Build recommendation with citations.
+description: "Research existing tools, libraries, and patterns before writing code, and recommend Adopt, Extend, Compose, or Build."
+argument-hint: "<need or feature>"
 ---
 
 # `/ac:research` — Research Before You Code

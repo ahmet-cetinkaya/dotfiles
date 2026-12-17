@@ -1,6 +1,7 @@
 ---
 name: ac:plan-review
-description: Two-lane review of a plan — mechanical executability checks plus one adversarial advisor session, or two independent sessions with --deep — for decision completeness, feasibility, dependencies, safety, rollback, and verifiable execution. Read-only on the plan; returns one verdict and concrete amendments.
+description: "Review a plan before it runs, with mechanical checks and an adversarial read, and return one verdict with amendments."
+argument-hint: "[plan | pasted plan] [--deep]"
 ---
 
 # `/ac:plan-review` — Adversarial Plan Review
