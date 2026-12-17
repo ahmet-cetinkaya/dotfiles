@@ -15,6 +15,8 @@ Treat review comments as claims to verify, not instructions to apply blindly. Re
 /ac:pr-feedback --plan-only
 ```
 
+The [flags rule](../../skills/plan-execution/references/run-state.md#flags) applies: `--plan-only` is optional, a sentence with its meaning has the same effect, and a `--name` that is addressed to this command and that it does not list is an error.
+
 The command authorizes reading the current PR and, unless `--plan-only`, editing the local working tree for accepted feedback. It does not authorize commits, push, force-push, replies, comment resolution, merge, release, or deploy.
 
 ## Workflow

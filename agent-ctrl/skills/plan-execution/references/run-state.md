@@ -69,7 +69,7 @@ A command that takes a plan writes the argument `<plan>`.
 
 - `<plan>` is a slug with `.agents/work/<slug>/plan.md`, or a path to such a file.
 - A slug or a path that resolves to `.agents/archive/*/<slug>/plan.md` names an archived plan. It is never picked, and each command keeps its rule for it: `/ac:implement` rejects it as `completed`; `/ac:verify` and `/ac:plan-review` record into a new plan-less item.
-- For `/ac:implement` and `/ac:plan-review`, a one-word argument that names no plan is an error that lists the plans of the current branch; it is never taken as a direct request or a pasted plan. For `/ac:verify` the order is: a plan, then a [`<spec>`](../../work-planning/references/spec-contract.md#naming-a-spec), then an existing path as a free scope, and a spec lookup that finds no match goes on to the path test instead of ending in its own error; a one-word argument that is none of these is the same error, which also says that a one-word scope must be an existing path. An argument of several words is a request, a scope, or a pasted plan.
+- For `/ac:implement` and `/ac:plan-review`, a one-word argument that names no plan is an error that lists the plans of the current branch; it is never taken as a direct request or a pasted plan. For `/ac:verify` the order is: a plan, then a [`<spec>`](../../work-planning/references/spec-contract.md#naming-a-spec), then an existing path as a free scope, and a spec lookup that finds no match goes on to the path test instead of ending in its own error; a one-word argument that is none of these is the same error, which also says that a one-word scope must be an existing path. An argument of several words, after a flag sentence is taken out of it ([Flags](#flags)), is a request, a scope, or a pasted plan.
 
 When the command gets no argument, it picks the plan:
 
@@ -80,6 +80,15 @@ When the command gets no argument, it picks the plan:
 - None: `/ac:implement` asks for a plan or a scoped request; `/ac:verify` verifies the working state as plan-less work; `/ac:plan-review` asks for a plan.
 
 A run that picked a plan is scoped to that plan, exactly as if the plan had been named. A bare `/ac:verify` therefore means "verify this branch"; a verification that must not use the plan gives a scope.
+
+## Flags
+
+A flag of an `/ac:*` command is a shortcut for one choice. These rules hold for every flag:
+
+1. Every flag is optional. Without it, the command infers the choice from the argument and the request, and its output says what it chose. A command whose own text says that it always asks for a choice asks, in the form that its text gives.
+2. When the command cannot infer a choice that changes the outcome, it asks one question through the question tool of the runtime (in Claude Code, `AskUserQuestion`), with the recommended option first. When the runtime cannot ask, as in a run without a user, the command takes the default that its own text names and says so.
+3. A sentence in the argument that states the meaning of a flag, in any language, has the effect of the flag. A sentence here is two or more words, such as "only the plan", "sadece planla", or "derin incele". The command takes it out of the argument before it reads the rest, so what is left names the plan, the spec, the target, or the request as before, and nothing left means no argument. A bare word is never read as a flag: one word alone, such as `deep`, keeps its meaning as a plan, a target, or a request.
+4. A `--name` that is addressed to the command and is not in its Usage block is an error: the command lists its flags, edits nothing, and writes no run state. A `--name` inside the described issue, request, or target is text, not a flag. When the session cannot tell which of the two a `--name` is, it asks before it does anything, and in a run that cannot ask it treats the `--name` as an error.
 
 ## `notepad.md`
 

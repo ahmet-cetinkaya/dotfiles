@@ -17,6 +17,8 @@ Captures the intended behavior of one change as a testable spec that the user ap
 /ac:spec <spec> --checklist <domain>   # requirements-quality checklist for one domain
 ```
 
+The [flags rule](../../skills/plan-execution/references/run-state.md#flags) applies: `--capability` and `--checklist` are optional, a sentence with the meaning of a flag has the same effect, and a `--name` that is addressed to this command and that it does not list is an error.
+
 `<spec>` is a path, a change number, or `<NNNN>-<slug>`, as the spec contract's [Naming a spec](../../skills/work-planning/references/spec-contract.md#naming-a-spec) says.
 
 ## Workflow

@@ -1,7 +1,7 @@
 ---
 name: ac:fix
 description: "Diagnose and repair a bug, regression, failing test, build failure, or runtime error at its root cause, then verify."
-argument-hint: "<issue> [--diagnose-only] [--with-review]"
+argument-hint: "<issue> [--plan-only]"
 ---
 
 # `/ac:fix` — Fix a Defect
@@ -12,9 +12,10 @@ Root-cause fix flow. Use this when behavior is broken: a bug, regression, failin
 
 ```
 /ac:fix <issue | error | failing test | broken behavior>
-/ac:fix <issue> --diagnose-only
-/ac:fix <issue> --with-review
+/ac:fix <issue> --plan-only   # stop after the diagnosis and the fix plan
 ```
+
+The [flags rule](../../skills/plan-execution/references/run-state.md#flags) applies: `--plan-only` is optional, a sentence with its meaning has the same effect, and a `--name` that is addressed to this command and that it does not list is an error.
 
 ## Workflow
 
@@ -22,7 +23,7 @@ Activate `systematic-debugging` and run its loop yourself, in this session: each
 
 Run the [legacy check](../../skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout) before any plan or run-state access.
 
-Before the first edit, create the run state under `.agents/work/<YYYYMMDD>-<scope-slug>/` with `branch` recorded at creation (initial `state.json` per the contract), following the [run-state contract](../../skills/plan-execution/references/run-state.md); this also applies with `--diagnose-only`. Capture the reproduction output and the red → green test logs under its `evidence/` directory, and append one `check` ledger event per check. Redact secrets before writing.
+Before the first edit, create the run state under `.agents/work/<YYYYMMDD>-<scope-slug>/` with `branch` recorded at creation (initial `state.json` per the contract), following the [run-state contract](../../skills/plan-execution/references/run-state.md); a `--plan-only` run, which makes no edit, creates it before it reports the diagnosis. Capture the reproduction output and the red → green test logs under its `evidence/` directory, and append one `check` ledger event per check. Redact secrets before writing.
 
 ### 1. Triage
 
@@ -40,7 +41,7 @@ In a spec-driven project (its root holds `specs/changes/`), for work that no unm
 
 Run the skill's loop. Do not change code before the causal chain from trigger to first invalid state to symptom is stated. On top of the loop:
 
-- With `--diagnose-only`, stop after the diagnosis and the recommended fix plan.
+- With `--plan-only`, stop after the diagnosis and the recommended fix plan. Such a run edits no project file: it adds no regression test and puts no temporary diagnostic into the code, and its Output gives `Fix Applied: diagnosis only` and `Regression Test: none (plan only)`.
 - Reproduce from existing evidence first: the failing test or the reported path. Add the smallest regression test, in the project's own test conventions, only when nothing captures the bug yet.
 - Apply one semantic fix and change only the files the bug needs. Sweep callers of the changed function and fix the shared owner once; patching only the reported path leaves sibling callers broken.
 - No drive-by refactors, formatting, cleanup, or speculative hardening.
@@ -52,7 +53,7 @@ Verify the specific reproduction or regression test first, then activate `readin
 
 ### 4. Optional targeted review
 
-With `--with-review`, or when the fix touches risky logic, run `/ac:review` scoped to the relevant lens (errors, types, security).
+When the fix touches risky logic, or the user asks for a review, run `/ac:review` scoped to the relevant lens (errors, types, security).
 
 Cleanup the fix exposes is a separate follow-up (`/ac:review --area clean-code` or `--area simplify`), never bundled into the fix itself.
 

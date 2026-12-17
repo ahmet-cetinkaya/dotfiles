@@ -1,7 +1,7 @@
 ---
 name: ac:doc
 description: "Write or update documentation for a function, module, API, feature, or flow from verified repository behavior."
-argument-hint: "<target> [--type inline|reference|guide|architecture|explainer] [--audience user|developer|operator]"
+argument-hint: "<target> [--type inline|reference|guide|architecture|explainer]"
 ---
 
 # `/ac:doc` — Focused Documentation
@@ -11,8 +11,10 @@ Create documentation that is accurate for the current implementation, useful to 
 ## Usage
 
 ```
-/ac:doc <target> [--audience user|developer|operator] [--type inline|reference|guide|architecture|explainer]
+/ac:doc <target> [--type inline|reference|guide|architecture|explainer]
 ```
+
+The [flags rule](../../skills/plan-execution/references/run-state.md#flags) applies: `--type` is optional, a sentence with its meaning has the same effect, and a `--name` that is addressed to this command and that it does not list is an error.
 
 If the user asks to “explain” or “draft,” return documentation in chat; `--type explainer` is the exception, as the next paragraph says. If the user asks to “write,” “add,” or “update,” file edits are authorized within the resolved documentation scope.
 
@@ -33,6 +35,8 @@ Identify the exact function, module, API, feature, or flow; its intended reader;
 - **guide** — task-oriented steps, prerequisites, verification, troubleshooting;
 - **architecture** — responsibilities, boundaries, control/data flow, tradeoffs.
 - **explainer** — a readable HTML view of a plan or spec under `.agents/` or `specs/`, for the user who must approve it. See step 6.
+
+The reader and the form are inferred from the target and the request, and the Output states them. When the reader or the form cannot be inferred and the choice changes the document, the [flags rule](../../skills/plan-execution/references/run-state.md#flags) applies: the command asks, and in a run that cannot ask it writes a reference for a developer and says so.
 
 ### 2. Establish repository truth
 
@@ -65,7 +69,7 @@ This session writes the explainer itself and does not delegate it to a `worker`.
 
 ## Output
 
-State the documented target and audience, changed files or chat draft, verified sources, validation run, and any behavior that could not be confirmed.
+State the documented target, audience, and form, changed files or chat draft, verified sources, validation run, and any behavior that could not be confirmed.
 
 ## Next Step
 

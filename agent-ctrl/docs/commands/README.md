@@ -9,7 +9,7 @@ Follow these rules when you add or rename a command. [ADR 0006](../adr/0006-comm
 1. The prefix is `ac:`. It comes from the directory `commands/ac/`, not from a file name.
 2. A name is one word. A command whose main output is one file is named for that file: `spec`, `plan`, `doc`, `changelog`, `pr`. Any other command is a verb: `implement`, `verify`, `review`, `fix`, `research`.
 3. A second word is allowed only as `<object>-<activity>`, so that the command sorts beside its base: `plan-review`, `pr-feedback`.
-4. A variant is a flag, never a new command: `--checklist`, `--deep`, `--type`.
+4. A variant is a flag, never a new command: `--checklist`, `--deep`, `--type`. A flag is an optional shortcut, and one concept has one flag name in all commands; [ADR 0007](../adr/0007-flags-are-optional-shortcuts.md) records the rule.
 5. A temporary command starts with `_`.
 6. A plan argument is written `<plan>`: a slug or a path. A spec argument is written `<spec>`: a path, a change number, or `<NNNN>-<slug>`. The run-state reference of the `plan-execution` skill defines how a plan is named and picked, and the spec contract of the `work-planning` skill defines how a spec is named.
 

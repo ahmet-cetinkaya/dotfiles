@@ -11,15 +11,17 @@ Challenge a plan before implementation. Surface hidden assumptions, dependency c
 ## Usage
 
 ```
-/ac:plan-review [plan | pasted plan]   # omit to pick the current branch's plan when exactly one is eligible
+/ac:plan-review [plan | pasted plan]   # omit to pick the current branch's plan when exactly one is eligible; asks for the depth when the plan crosses a risk boundary
 /ac:plan-review <plan> --deep          # two independent advisor sessions
 ```
+
+The [flags rule](../../skills/plan-execution/references/run-state.md#flags) applies: `--deep` is optional, a sentence with its meaning has the same effect, and a `--name` that is addressed to this command and that it does not list is an error.
 
 ## Workflow
 
 Activate `risk-review`. Verify repository claims with direct reads and searches; use `explorer` only when a claim needs a broad search, and `researcher` only for an external API, dependency, platform, or operational assumption the repository cannot settle. Apply `secure-engineering` when risk triggers are present.
 
-Run the [legacy check](../../skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout) before any plan or run-state access. The run-state reference's [Naming a plan](../../skills/plan-execution/references/run-state.md#naming-a-plan) decides which plan the argument names and which is picked when there is none; pasted text of several words is a pasted plan, and a one-word argument that names no plan is an error that lists the plans of the current branch.
+Run the [legacy check](../../skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout) before any plan or run-state access. The run-state reference's [Naming a plan](../../skills/plan-execution/references/run-state.md#naming-a-plan) decides which plan the argument names and which is picked when there is none. A sentence that has the effect of a flag is taken out of the argument first, as the flags rule says; of what is left, pasted text of several words is a pasted plan, and a one-word argument that names no plan is an error that lists the plans of the current branch.
 
 ### Two lanes, one advisor session by default
 
@@ -28,7 +30,7 @@ Every round has two lanes. Record the [plan body digest](../../skills/plan-execu
 - **Executability lane** — step 1, plus: every referenced file, symbol, and command exists; each task can start from what the plan gives it; no tasks contradict each other; every task's QA names a tool, concrete steps, and an expected observable. Approve by default and reject only for true blockers, at most three, each specific and actionable. These checks are mechanical: run them yourself with direct reads and searches — no agent.
 - **Adversarial lane** — steps 2–5, in one `advisor` session that receives only the plan path, the digest, and this lane contract — never your executability findings or conclusions.
 
-Use two separate `advisor` sessions, one per lane, only when `--deep` is given or the user explicitly asks for high accuracy or a deep review. A risk boundary alone does not add a session: execution already requires an independent `advisor` review of risky changes. When the plan crosses a risk boundary (security, auth, sensitive data, schema or migration, shared API, CI, or a critical user-facing flow) and `--deep` was not given, say so in the report and, unless the plan is archived, suggest rerunning with `--deep`. Never use more than two advisor sessions in one round.
+Use two separate `advisor` sessions, one per lane, only when `--deep` is given, the user asks in words for high accuracy or a deep review, or the user chooses them in the depth question. A risk boundary alone does not add a session: execution already requires an independent `advisor` review of risky changes. When the plan crosses a risk boundary (security, auth, sensitive data, schema or migration, shared API, CI, or a critical user-facing flow) and no depth was given, by the flag or in words, the command asks before the first round, as the [flags rule](../../skills/plan-execution/references/run-state.md#flags) says: one `advisor` session, or two independent sessions, with two as the recommended option. Three cases get no question: a depth was given; the plan is archived and no depth was given, which keeps one session; and the runtime cannot ask, which keeps one session, says so in the report, and suggests rerunning with `--deep`. Never use more than two advisor sessions in one round.
 
 The advisor does not hash: after it returns, the main session recomputes the body digest, and the round is `INCONCLUSIVE` if it differs. A lane that fails or returns no verdict makes the round `INCONCLUSIVE`, never a pass.
 
@@ -111,7 +113,7 @@ Close the turn by mapping the verdict to one command; use the first line below t
 
 - An archived plan, whatever the verdict → report the verdict and stop: `/ac:implement` rejects an archived plan, so no line below applies, and no `/goal` line is added
 - The gap is in the spec, not the plan → state the [amendment](../../skills/work-planning/references/spec-contract.md#amending-after-approval) for the user's decision, then `/ac:plan <spec>` to revise the plan, or `/ac:implement <plan>` when the plan has started
-- `VALID` on a plan that crosses a risk boundary, reviewed without `--deep` → `/ac:plan-review <plan> --deep` before approval
+- `VALID` on a plan that crosses a risk boundary, reviewed without `--deep`, and the depth question was not asked → `/ac:plan-review <plan> --deep` before approval
 - `VALID` → approve the plan, then `/ac:implement <plan>`
 - `VALID_WITH_CHANGES` → apply the amendments via `/ac:plan <request>`, where the request names this plan and the amendments; it revises a `draft` plan, or an `approved` plan that has not started, and writes no second one, then re-review if the changes were material; for a plan that has started, report the amendments to the user, leave the plan unchanged, and stop
 - `INVALID` → `/ac:plan <request>` to redesign this plan from the blocking findings, under the same split: for a plan that has started, report the amendments to the user, leave the plan unchanged, and stop

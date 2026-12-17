@@ -16,6 +16,8 @@ Read-only on project files: findings are reported, never auto-fixed. The only wr
 /ac:review [target] [--area <area1> <area2> ...]
 ```
 
+The [flags rule](../../skills/plan-execution/references/run-state.md#flags) applies: `--area` is optional, a sentence with its meaning has the same effect, and a `--name` that is addressed to this command and that it does not list is an error. One difference: without `--area`, this command does not infer the areas; it always asks for them, as step 2 says.
+
 ### Target
 
 - **`pr`**: review the changes on the active Pull Request.
