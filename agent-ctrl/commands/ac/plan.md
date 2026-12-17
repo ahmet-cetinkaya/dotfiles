@@ -20,11 +20,13 @@ Activate `work-planning` and `technical-writing` for the plan prose, and write t
 
 Run the [legacy check](../../skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout) before any plan or run-state access.
 
+An argument in a form of the spec contract's [Naming a spec](../../skills/work-planning/references/spec-contract.md#naming-a-spec) (a path to a `SPEC.md` or to its directory, a change number, or `<NNNN>-<slug>`) is a `<spec>`, and step 4 applies. Any other argument is a request.
+
 ### 1. Repository before questions
 
 Inspect project instructions, existing patterns, configs, and conventions first. An existing convention beats a question every time. Delegate internal discovery to `explorer` and external contracts to `researcher`; route genuine architecture tradeoffs to `advisor`.
 
-In a spec-driven project (its root holds `specs/changes/`), a request that names no `<spec>` first runs the work-planning spec contract's [lane triage](../../skills/work-planning/references/spec-contract.md#lane-triage), unless an unmerged spec-linked change owns the work. `CHANGE` goes to `/ac:spec` before any plan. A `BUG` repair too large for `/ac:fix` is planned without a spec, with the agreed entry as an acceptance criterion. `TRIVIAL` is planned as requested.
+In a spec-driven project (its root holds `specs/changes/`), a request that names no `<spec>` and is not the amendments of a `/ac:plan-review` report on an existing plan first runs the work-planning spec contract's [lane triage](../../skills/work-planning/references/spec-contract.md#lane-triage), unless an unmerged spec-linked change owns the work. Owned work gets no new plan: it keeps the routes of that change, and a repair too large for them goes to `/ac:implement <plan>` as a Convergence task, on the user's decision. `CHANGE` goes to `/ac:spec` before any plan. A `BUG` repair too large for `/ac:fix` is planned without a spec, with the agreed entry as an acceptance criterion. `TRIVIAL` is planned as requested.
 
 ### 2. Interview only for what evidence cannot settle
 
@@ -32,9 +34,11 @@ Ask about scope boundaries, intended behavior the code cannot reveal, constraint
 
 ### 3. Write exactly one plan
 
-Write `.agents/work/<slug>/plan.md` with `status: draft`, containing: a human Summary first (written last), Goal, Context (paths and constraints found), Decisions (each resolved ambiguity), Scope in/out, numbered tasks with dependencies and per-task acceptance criteria, QA/evidence expectations, and final verification. Every task must be independently verifiable — if its acceptance criteria cannot be stated, it is not specified well enough yet. Write an ADR for a real design tradeoff, and add a `docs/ARCHITECTURE.md` task for a structure change, as the plan contract says. Write the work item's initial `state.json` beside the plan, with `branch`, as the [run-state reference](../../skills/plan-execution/references/run-state.md) says: a command that is given no plan finds the plan through it.
+Write `.agents/work/<slug>/plan.md` with `status: draft`, containing: a human Summary first (written last), Goal, Context (paths and constraints found), Decisions (each resolved ambiguity), Scope in/out, numbered tasks with dependencies and per-task acceptance criteria, QA/evidence expectations, and final verification. Every task must be independently verifiable — if its acceptance criteria cannot be stated, it is not specified well enough yet. Write an ADR for a real design tradeoff, and add a `docs/ARCHITECTURE.md` task for a structure change, as the plan contract says. Write the work item's initial `state.json` beside the plan, with `branch` (omitted on a detached HEAD), as the [run-state reference](../../skills/plan-execution/references/run-state.md) says: a command that is given no plan finds the plan through it.
 
 Keep unresolved user-owned decisions as explicit blockers inside the plan.
+
+When the request names an existing plan, by its slug or its path, and asks to amend it, for example with the amendments of `/ac:plan-review`, revise that plan and write no second one: edit a `draft`; return an `approved` plan that has not started to `draft` and clear its approval fields, then edit it; for an `in_progress`, `blocked`, or `completed` plan, report the amendments to the user, leave the plan unchanged, and stop.
 
 **Delivery shape.** After discovery, recommend phased delivery only when both hold: the review scope, coupling, risk, or context needed make the total PR not meaningfully reviewable, and coherent phases exist that can each be scoped, tested, and reviewed as their own PR into an umbrella branch. Use no fixed file or line thresholds. Ask the user to choose, and record the choice (or a blocker while undecided) in the same plan; if the user declines, record the concern and keep a single PR. Small or unsplittable work stays a single PR, and a clear small request gets no extra question. Phases group the existing numbered tasks inside the one plan; see the plan contract's "Phased delivery".
 
@@ -60,6 +64,7 @@ Close the turn with the plan path and the recommended next command:
 - Plan is ready to execute → approve it, then `/ac:implement <plan>`
 - Owner-decisions remain → list them and stop; the plan stays `status: draft`
 - The request is really about intended behavior, not design → `/ac:spec <intent>` first
+- The work is owned by an unmerged spec-linked change, or the request amends a plan that has started → no plan was written; name the route of the owned work or report the amendments, and stop
 
 When the plan is hard to take in from the file alone — phased delivery, many cross-task dependencies, a large traceability table, or a risk boundary — also offer `/ac:doc <plan> --type explainer` for a readable HTML view before approval. Offer it; do not generate it unasked.
 
@@ -70,7 +75,7 @@ Under the recommendation, add a `/goal` line as the [next-step reference](../../
 - `/ac:plan-review` → `/goal /ac:plan-review reports VALID for <plan>`
 - `/ac:implement` → `/goal every task in <plan> is done and /ac:verify reports READY`, set after the user approves the plan
 - `/ac:spec` → `/goal <spec> has no open [NEEDS CLARIFICATION] marker and its requirements checklist passes`
-- `/ac:doc <plan> --type explainer`, when offered → `/goal .agents/work/<slug>/plan.explain.html exists`
+- `/ac:doc <plan> --type explainer`, when offered → `/goal the explainer of <plan> is shown or written`
 
 ## Boundaries
 

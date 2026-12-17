@@ -31,12 +31,12 @@ Before a new change takes a number, and before you route to `planner`, look in t
 - `draft` → refine it (step 5).
 - `approved` or `in_progress` → amend it, as step 5 says; when the amendment rule refuses the request as a new change, the request is not the same work, so continue with a new change spec.
 - Parked → ask the user about unparking.
-- Archived and not merged → amend it through `/ac:implement <plan>`; when the amendment rule refuses the request as a new change, it is not the same work, so continue with a new change spec.
+- Archived and not merged → amend it through `/ac:implement <plan>`; when the amendment rule refuses the request as a new change, or the plan is under `.agents/archive/`, it is not the same work, so continue with a new change spec.
 - Archived and merged → not the same work: new behavior is a new change, so continue.
 
 ### 2. Settle the direction before writing
 
-Write no file until the direction is clear. When the intent arrives as a solution ("add X"), ask what problem it solves and for whom, and restate it as the outcome that matters. When several product directions are plausible, present two to four distinct alternatives with benefits, costs, risks, and reversibility, recommend one, and let the user choose; use `advisor` for a genuine high-impact tradeoff. Ask one focused question at a time and stop as soon as the intent can be specified. If the idea does not survive this step, say so and create nothing.
+Write no file until the direction is clear. When the intent arrives as a solution ("add X"), ask what problem it solves and for whom, and restate it as the outcome that matters. When several product directions are plausible, present two to four distinct alternatives with benefits, costs, risks, and reversibility, recommend one, and let the user choose; use `advisor` for a genuine high-impact tradeoff. Ask one focused question about the direction at a time and stop as soon as the intent can be specified; the questions about the content of the spec come in step 4. If the idea does not survive this step, say so and create nothing.
 
 ### 3. Write the change spec
 
@@ -48,11 +48,11 @@ Adopt defensible defaults and record them under Assumptions. Mark only what a de
 
 ### 4. Self-check
 
-Run the requirements checklist and the hostile-reader pass from the spec quality reference, fixing findings in place for at most three rounds, and write the result to `checklists/requirements.md` beside the spec. When the spec breaks the spec contract's Size rule, recommend the split with the surviving questions; a declined split is recorded under Out of scope. Then the main session runs one read-only `advisor` session for an independent read, with three inputs: the spec path, `checklists/requirements.md`, and the spec quality reference. It runs for every `shape: full` spec, and for a `shape: small` spec only when the spec touches security, privacy, authorization, or persistent data. The main session resumes the planner with the findings, then asks the surviving questions — at most three, all in one message, in the reference's question format — fold the answers into the spec, and re-evaluate the checklist.
+Run the requirements checklist and the hostile-reader pass from the spec quality reference, fixing findings in place for at most three rounds, and write the result to `checklists/requirements.md` beside the spec. When the spec breaks the spec contract's Size rule, recommend the split with the surviving questions; a declined split is recorded under Out of scope. Then the main session runs one read-only `advisor` session for an independent read, with three inputs: the spec path, `checklists/requirements.md`, and the spec quality reference. It runs for every `shape: full` spec, and for a `shape: small` spec only when the spec touches security, privacy, authorization, or persistent data. The main session resumes the planner with the findings, then asks the surviving questions in the reference's question format: for a new spec, the three of highest priority in one message, and the rest become Assumptions; for a refinement, one at a time, as step 5 says. The main session then resumes the planner with the answers, and the planner folds them into the spec and re-evaluates the checklist.
 
 ### 5. Refine an existing spec
 
-When given a spec path, follow the spec quality reference's refinement protocol: rate the coverage taxonomy, ask at most five questions one at a time for `Partial` or `Missing` areas, write each answer into the owning section and the `## Clarifications` log immediately, list unresolved high-impact areas as Deferred, and re-evaluate `checklists/requirements.md`. A spec that is `approved` or later is not refined in place, and the planner never amends it. Until the change merges, an entry of it changes only by an [amendment](../../skills/work-planning/references/spec-contract.md#amending-after-approval), on the user's decision: the main session amends an `approved` spec whose plan has not started, and `/ac:implement <plan>` amends an `in_progress` or `shipped` one. New behavior is a new change, and removing scope follows the spec contract's Descoping rule.
+When given a `<spec>`, follow the spec quality reference's refinement protocol: rate the coverage taxonomy, ask at most five questions one at a time for `Partial` or `Missing` areas, write each answer into the owning section and the `## Clarifications` log immediately, list unresolved high-impact areas as Deferred, and re-evaluate `checklists/requirements.md`. A spec that is `approved` or later is not refined in place, and the planner never amends it. Until the change merges, an entry of it changes only by an [amendment](../../skills/work-planning/references/spec-contract.md#amending-after-approval), on the user's decision: the main session amends an `approved` spec whose plan has not started, and `/ac:implement <plan>` amends an `in_progress` or `shipped` one, or one that is `approved` again after an unpark while its plan has started. New behavior is a new change, and removing scope follows the spec contract's Descoping rule.
 
 ### 6. Domain checklist on request
 
@@ -72,8 +72,8 @@ Close the turn with the spec path and the recommended next command:
 
 - Markers, failing checklist items, or `Partial` areas remain → answer them, or `/ac:spec <spec>` to refine
 - The spec touches a high-risk domain (security, privacy, data, accessibility) and needs a reviewer pass → `/ac:spec <spec> --checklist <domain>`
-- Spec is complete and you agree with it → approve it, then `/ac:plan <spec>`
-- The spec is `approved` or later and an entry must change before the merge → state the amendment for the user's decision; for an `approved` spec whose plan has not started, the main session applies it, then `/ac:plan <spec>` to revise the plan; an `in_progress` or `shipped` spec takes it through `/ac:implement <plan>`
+- Spec is complete and you agree with it → approve it, then `/ac:plan <spec>`; for an unparked change whose plan has started, approve it, then `/ac:implement <plan>` to resume that plan
+- The spec is `approved` or later and an entry must change before the merge → state the amendment for the user's decision; for an `approved` spec whose plan has not started, the main session applies it, then `/ac:plan <spec>` to revise the plan; an `in_progress` or `shipped` spec, or one that is `approved` again after an unpark while its plan has started, takes it through `/ac:implement <plan>`
 - A solution or library choice blocks the intent → `/ac:research <question>` first
 - The direction could not be settled → state the blocking owner-decision and stop
 
@@ -84,11 +84,12 @@ Name exactly one recommendation. Never chain commands automatically.
 Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the recommendation, for example:
 
 - Refine → `/goal <spec> has no open [NEEDS CLARIFICATION] marker and its requirements checklist passes`
-- `--checklist <domain>` → `/goal the <domain> checklist for <spec> exists and every item passes or names its gap`
-- `/ac:plan` → `/goal <plan> exists with no open owner-decisions`, set after the user approves the spec
-- `/ac:implement <plan>`, to amend an `in_progress` or `shipped` spec → `/goal the amended entries of <spec> have evidence and /ac:verify reports READY`
+- `--checklist <domain>` → `/goal the <domain> checklist for <spec> exists and every item cites an ID or Gap`
+- `/ac:plan` → `/goal <plan> exists with no open owner-decisions`, set after the user approves the spec; to revise a plan after an amendment, `/goal <plan> follows the amended spec with no open owner-decisions`, set after the user decides the amendment
+- `/ac:implement <plan>`, to amend an `in_progress` or `shipped` spec → `/goal the amended entries of <spec> have evidence and /ac:verify reports READY`, set after the user decides the amendment
+- `/ac:implement <plan>`, to resume the plan of an unparked change → `/goal every task in <plan> is done and /ac:verify reports READY`, set after the user approves the spec
 - `/ac:research` → `/goal /ac:research returns an Adopt, Extend, Compose, or Build recommendation for <question>`
-- `/ac:doc <spec> --type explainer`, when offered → `/goal explain.html exists next to <spec>`
+- `/ac:doc <spec> --type explainer`, when offered → `/goal the explainer of <spec> is shown or written`
 
 ## Boundaries
 

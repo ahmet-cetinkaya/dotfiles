@@ -22,24 +22,24 @@ Run the [legacy check](../../skills/plan-execution/references/run-state.md#migra
 
 ### 1. Select and gate the input
 
-After the legacy check passes, the run-state reference's [Naming a plan](../../skills/plan-execution/references/run-state.md#naming-a-plan) decides whether the argument names a plan, and which plan is picked when there is no argument. An archived plan is rejected as `completed` and makes no write — never a direct request. An argument of several words that names no plan is a direct request.
+After the legacy check passes, the run-state reference's [Naming a plan](../../skills/plan-execution/references/run-state.md#naming-a-plan) decides whether the argument names a plan, and which plan is picked when there is no argument. An archived plan is rejected as `completed`, and the run writes nothing; it is never a direct request. A one-word argument that names no plan is an error that lists the plans of the current branch, and an argument of several words that names no plan is a direct request.
 
-**Plan.** Start only from `status: approved`; resume `in_progress`, or `blocked` after its blocker is resolved. Reject draft, ambiguous, or still-blocked plans. A `completed` plan is accepted in two cases only:
+**Plan.** Start only from `status: approved`; resume `in_progress`, or `blocked` after its blocker is resolved. A resumed plan also takes the Convergence tasks that the plan contract gives it for a verify gap that no unfinished task covers, or for a code review or PR finding that the user routed to it. Reject draft, ambiguous, or still-blocked plans. A `completed` plan is accepted in two cases only:
 
-- **Reopen.** Its work item has not [merged](../../skills/work-planning/references/spec-contract.md#frontmatter), and `/ac:verify` recorded a `missing` or `partial` gap, the user routed a `contradicts` gap or a review or PR finding to it, or the user amends its linked spec. Reopen it per the [plan contract](../../skills/work-planning/references/plan-contract.md), and its linked spec per the spec contract.
-- **Ship only.** It is spec-linked and its ship step has not run. Run only the ship step.
+- **Reopen.** It is not archived, its work item has not [merged](../../skills/work-planning/references/spec-contract.md#frontmatter), and `/ac:verify` recorded a `missing` or `partial` gap, the user routed a `contradicts` gap or a code review or PR finding to it, or the user amends its linked spec. Reopen it per the [plan contract](../../skills/work-planning/references/plan-contract.md), and its linked spec per the spec contract.
+- **Ship only.** It is spec-linked, it is not archived, and its ship step has not run. Run only the ship step.
 
 Every other `completed` plan is rejected; a merged one gets the after-merge route: `/ac:spec` for new behavior, `/ac:fix` for a defect.
 
 **Direct request.** Accept it only when the target files or area, the expected behavior, and the acceptance conditions are already known or settled by the repository. State those three before the first edit; they are the contract in place of a plan. Send broken behavior to `/ac:fix`, and anything ambiguous, multi-step with open decisions, or crossing a risk boundary to `/ac:plan` instead of guessing. In a spec-driven project (its root holds `specs/changes/`), for work that no unmerged spec-linked change owns, first run the work-planning spec contract's [lane triage](../../skills/work-planning/references/spec-contract.md#lane-triage): `BUG` goes to `/ac:fix`, `CHANGE` goes to `/ac:spec`, and only `TRIVIAL` runs here.
 
-If the plan carries `spec:`, read that spec (a moved path resolves per the spec contract) and move it `approved → in_progress` when execution starts; refuse the plan when the spec is `parked`. When execution starts, also set every ADR the plan cites from `proposed` to `accepted`. The spec's requirements, success criteria, scenarios, and preserved behavior are part of the contract alongside the plan's tasks.
+If the plan carries `spec:`, read that spec (a moved path resolves per the spec contract) and move it `approved → in_progress` when execution starts or resumes; refuse the plan when the spec is `parked`. When execution starts, also set every ADR the plan cites from `proposed` to `accepted`. The spec's requirements, success criteria, scenarios, and preserved behavior are part of the contract alongside the plan's tasks.
 
-These start checks run only on `approved → in_progress`, never on resume or reopen:
+These start checks run on `approved → in_progress`, before any status write to the plan, its spec, or its ADRs, and never on resume or reopen:
 
 1. The plan or its linked spec lacks `approved_by` or `approved_at`: ask the user to confirm the approval, then write the fields.
-2. A `plan_review` receipt exists and the [plan body digest](../../skills/plan-execution/references/run-state.md#plan-body-digest) differs from the latest one: say so and ask.
-3. A linked spec has unchecked items in `checklists/*.md` (`[x] omitted (small)` counts as checked): list them and ask whether to continue. Record a `check` event, `PASS` when the user continues and `BLOCKED` when the user stops; on `BLOCKED` the plan goes `blocked`.
+2. A `plan_review` receipt exists and the [plan body digest](../../skills/plan-execution/references/run-state.md#plan-body-digest) differs from the latest one: say so and ask whether to continue; when the user says no, the plan stays `approved` and the run does not start.
+3. A linked spec has unchecked items in `checklists/*.md` (`[x] omitted (small)` counts as checked): list them and ask whether to continue. Record a `check` event, `PASS` when the user continues and `BLOCKED` when the user stops; on `BLOCKED` the plan stays `approved` and the run does not start.
 
 ### 2. Execute task by task
 
@@ -55,11 +55,11 @@ Inspect every changed file and verify the evidence before marking a task `comple
 
 Run the plan's final verification pass against the delivered state. If the plan is wrong or a required decision is unresolved, report the blocker — do not substitute a design. Update task states in the plan file as they change. When this session implemented any task, report the run as `completed — self-verified`: the independent readiness gate is then `/ac:verify`, required before `/ac:pr`.
 
-When implementation cannot follow a linked spec as written, do not change the requirement silently: ask the user to keep the requirement, amend it, or descope it, then append one entry with the deviation, its reason, and that decision to the spec's `## Deviations` section, and continue only with that decision. An amendment follows the spec contract's [Amending after approval](../../skills/work-planning/references/spec-contract.md#amending-after-approval) section, which gives the entry its form, and so does an amendment the user asks for during the run; dropping or moving a requirement follows its Descoping rule. The last item of final verification is the spec contract's ship step: move the spec to `shipped`, merge its deltas into the living spec under `specs/<capability>/SPEC.md`, and move the change directory under `specs/changes/archive/`, in the working tree of the plan's last PR. A re-ship after a reopen is idempotent, and the ship step stops on a target change that is not shipped (spec contract [Requirement IDs](../../skills/work-planning/references/spec-contract.md#requirement-ids)). Record it as a `check` ledger event; the plan is not `completed` until it passes. When the merge would push the living spec past its size limit, stop and propose the split; a living spec already past it follows the contract's oversized rule and does not stop the ship. Before marking the plan `completed`, confirm that ADRs the plan cites are `accepted` and that a structure change updated `docs/ARCHITECTURE.md` when that file exists.
+When implementation cannot follow a linked spec as written, do not change the requirement silently: ask the user to keep the requirement, amend it, or descope it, then append one entry with the deviation, its reason, and that decision to the spec's `## Deviations` section, and continue only with that decision. An amendment follows the spec contract's [Amending after approval](../../skills/work-planning/references/spec-contract.md#amending-after-approval) section, which gives the entry its form, and so does an amendment the user asks for during the run; dropping or moving a requirement follows its Descoping rule. The last item of final verification is the spec contract's ship step: move the spec to `shipped`, merge its deltas into the living spec under `specs/<capability>/SPEC.md`, and move the change directory under `specs/changes/archive/`, in the working tree of the plan's last PR. A re-ship after a reopen is idempotent, and the ship step stops on a target change that is not shipped (spec contract [Requirement IDs](../../skills/work-planning/references/spec-contract.md#requirement-ids)). Record it as a `check` ledger event; the plan is not `completed` until it passes. When the merge would push the living spec past its size limit, stop and propose the split; a living spec already past it follows the contract's Living spec size rule and does not stop the ship. Before marking the plan `completed`, confirm that ADRs the plan cites are `accepted` and that a structure change updated `docs/ARCHITECTURE.md` when that file exists.
 
 ## Output
 
-Per-task status with evidence and commit hashes when committed, the final verification verdict, the run-state path, and any blockers or follow-ups.
+The plan that the run used, with its status and `picked` when no argument named it; per-task status with evidence and commit hashes when committed, the final verification verdict, the run-state path, and any blockers or follow-ups.
 
 ## Next Step
 
@@ -77,7 +77,6 @@ Under the recommendation, add a `/goal` line as the [next-step reference](../../
 - `/ac:verify` → `/goal /ac:verify reports READY for <plan>`
 - `/ac:fix` → `/goal <symptom> no longer reproduces and /ac:verify reports READY`
 - `/ac:review` → `/goal /ac:review reports approve or approve-with-nits for <plan>`
-- `/ac:pr`, as the delivery path after a clean verify → `/goal every check on the draft PR for <branch> is green`
 
 For a spec-linked plan with uncommitted changes, set the `/ac:verify` goal after the user commits.
 

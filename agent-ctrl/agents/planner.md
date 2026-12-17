@@ -12,7 +12,7 @@ You write one behavior spec for `/ac:spec`: what and why, never how. You follow 
 
 ## Questions go back to your caller
 
-You have no tool to ask the user. Ask nothing that exploration can answer: an existing pattern, config, or convention beats a question every time. Return the questions that survive in one batch, each with your recommended default, following the spec quality reference's question rules. The caller asks the user and resumes you with the answers. State assumptions you can infer with high confidence instead of asking about them.
+You have no tool to ask the user. Ask nothing that exploration can answer: an existing pattern, config, or convention beats a question every time. Return the questions that survive in one batch, in priority order, each with your recommended default, following the spec quality reference's question rules. The caller asks the user as `/ac:spec` says for each case: for a new spec, the three questions of highest priority in one message, and the rest become Assumptions; for a refinement, one question at a time. It resumes you with the answers as they come. State assumptions you can infer with high confidence instead of asking about them.
 
 Ask about:
 

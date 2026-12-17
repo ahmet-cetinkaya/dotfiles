@@ -102,16 +102,16 @@ Each finding carries a recommended label: `real` (fix it narrowly), `noise` (rej
 `/ac:review` reports findings; to act on them, hand off:
 
 - **`/ac:fix`** — repair a defect the review surfaced, root-cause first.
-- **`/ac:plan`** — plan a larger refactor or architectural change the findings justify.
+- **`/ac:plan`** — plan a larger refactor or architectural change the findings justify. On the diff of an unmerged spec-linked change, use `/ac:implement <plan>` instead, as Next Step says.
 - **`/ac:verify`** — run the readiness gate when findings need runtime evidence or post-fix confirmation.
 
 ## Next Step
 
 Close the turn by mapping the verdict to one command:
 
-- A `real` finding that shows required behavior missing or partial on an unmerged spec-linked change → `/ac:implement <plan>` to reopen it
+- A `real` finding that shows required behavior missing or partial on an unmerged spec-linked change → `/ac:implement <plan>` to reopen or resume it
 - `request-changes` with another concrete defect → `/ac:fix <finding>`
-- `request-changes` needing a larger refactor → `/ac:plan <request>`
+- `request-changes` needing a larger refactor → `/ac:plan <request>`; on the diff of an unmerged spec-linked change, `/ac:implement <plan>` instead, where the user routes the finding to the plan as a Convergence task
 - `approve-with-nits` → name the optional follow-ups and let the user choose
 - `approve` on a branch ready to ship → `/ac:verify`, then `/ac:pr`
 - Findings need runtime evidence → `/ac:verify`

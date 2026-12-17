@@ -13,9 +13,9 @@ Create documentation that is accurate for the current implementation, useful to 
 /ac:doc <target> [--audience user|developer|operator] [--type inline|reference|guide|architecture|explainer]
 ```
 
-If the user asks to “explain” or “draft,” return documentation in chat. If the user asks to “write,” “add,” or “update,” file edits are authorized within the resolved documentation scope.
+If the user asks to “explain” or “draft,” return documentation in chat; `--type explainer` is the exception, as the next paragraph says. If the user asks to “write,” “add,” or “update,” file edits are authorized within the resolved documentation scope.
 
-For `--type explainer`, `<target>` may be a `<plan>` or a `<spec>`, named as the run-state reference's [Naming a plan](../../skills/plan-execution/references/run-state.md#naming-a-plan) and the spec contract's [Naming a spec](../../skills/work-planning/references/spec-contract.md#naming-a-spec) say.
+For `--type explainer`, `<target>` may be a `<plan>` or a `<spec>`, named as the run-state reference's [Naming a plan](../../skills/plan-execution/references/run-state.md#naming-a-plan) and the spec contract's [Naming a spec](../../skills/work-planning/references/spec-contract.md#naming-a-spec) say. Without `--type explainer`, a one-word `<target>` that names no plan and no spec is an ordinary documentation target; with it, that is an error that lists the plans of the current branch. `--type explainer` is itself the request to write the explainer, and to show it as an artifact, which is not the publishing that Next Step and Boundaries reserve.
 
 ## Workflow
 
@@ -31,7 +31,7 @@ Identify the exact function, module, API, feature, or flow; its intended reader;
 - **reference** — signatures, inputs, outputs, errors, examples, compatibility;
 - **guide** — task-oriented steps, prerequisites, verification, troubleshooting;
 - **architecture** — responsibilities, boundaries, control/data flow, tradeoffs.
-- **explainer** — a readable HTML view of a plan or spec under `.agents/work/` or `specs/`, for the user who must approve it. See step 6.
+- **explainer** — a readable HTML view of a plan or spec under `.agents/` or `specs/`, for the user who must approve it. See step 6.
 
 ### 2. Establish repository truth
 
@@ -43,7 +43,7 @@ Find neighboring docs, heading conventions, terminology, link style, generated-d
 
 ### 4. Write only when authorized
 
-For requested edits, delegate the bounded change to `worker`. Explain behavior at the reader's level, distinguish guarantees from examples, include error/failure behavior, and use runnable examples where the repository supports them. Public API, security, migration, or operational runbook changes receive an independent `advisor` review.
+For requested edits other than an explainer, delegate the bounded change to `worker`. Explain behavior at the reader's level, distinguish guarantees from examples, include error/failure behavior, and use runnable examples where the repository supports them. Public API, security, migration, or operational runbook changes receive an independent `advisor` review.
 
 ### 5. Verify
 
@@ -60,7 +60,7 @@ The source plan or spec stays the only contract; approval is still given to the 
 - Say what approval authorizes and what it does not.
 - Cite the task, requirement, or decision ID for every claim. Put the source path and the date at the top, and state that the source file wins on any conflict.
 
-Publish it as an artifact when the runtime supports artifacts. Otherwise write `.agents/work/<slug>/plan.explain.html` (or `explain.html` next to the spec) as one self-contained file. Check that the target is git-ignored before writing; if it is not, ask before writing it. Writing the explainer to a work item sets that item's `state.json` `updated_at`. Do not edit the source plan or spec.
+This session writes the explainer itself and does not delegate it to a `worker`. Show it as an artifact when the runtime supports artifacts. Otherwise write `.agents/work/<slug>/plan.explain.html` (or `explain.html` next to the spec) as one self-contained file. For an archived plan, or a spec under `specs/changes/archive/`, show the artifact or return the explainer in chat, and write no file: archived items are never edited. Check that the target is git-ignored before writing; if it is not, ask before writing it. Writing the explainer to a work item sets that item's `state.json` `updated_at`. Do not edit the source plan or spec.
 
 ## Output
 

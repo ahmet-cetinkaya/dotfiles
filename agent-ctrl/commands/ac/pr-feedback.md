@@ -18,7 +18,7 @@ The command authorizes reading the current PR and, unless `--plan-only`, editing
 
 ## Workflow
 
-Activate `git-workflow` in `STATUS` mode, `plan-execution`, and `readiness-verification`. Route coordination to `executor`.
+Activate `git-workflow` in `STATUS` mode, `plan-execution`, and `readiness-verification`. Run the [legacy check](../../skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout) before any plan or run-state access. Steps 1 to 3 and step 6 run in this session, because only this session can ask the user. Route steps 4 and 5 to `executor` with the classified items that the user accepted; the executor records the run as plan-less work under `.agents/work/<YYYYMMDD>-<scope-slug>/`, as the [run-state reference](../../skills/plan-execution/references/run-state.md) says.
 
 ### 1. Resolve the PR and working state
 
@@ -64,7 +64,7 @@ Run the focused test/lint/type/build checks for each fix, then the final readine
 
 Only after explicit authorization:
 
-- create normal semantic follow-up commits, one coherent issue per commit;
+- create normal follow-up commits, one coherent issue per commit;
 - push normally and reply with the commit/evidence;
 - resolve threads only when the platform supports it and the user authorized it.
 
@@ -79,11 +79,11 @@ A feedback table with comment link/ID, classification, action, files, evidence, 
 Close the turn by mapping the feedback state to one command:
 
 - All actionable feedback addressed and verified → `/ac:verify`, then request re-review
-- A finding that shows required behavior missing or partial on an unmerged spec-linked change → `/ac:implement <plan>` to reopen it
+- A finding that shows required behavior missing or partial on an unmerged spec-linked change → `/ac:implement <plan>` to reopen or resume it
 - An item that would alter a criterion of the unmerged spec-linked change → `/ac:implement <plan>` to amend the spec on the user's decision
 - An item that the lane triage returned as `CHANGE` → `/ac:spec <intent>`
 - A fix failed its gate → `/ac:fix <failing check>`
-- Feedback requires a design change → `/ac:plan <request>`
+- Feedback requires a design change → `/ac:plan <request>`; for an item on the diff of an unmerged spec-linked change, `/ac:implement <plan>` instead, where the user routes the item to the plan as a Convergence task
 - Owner-decisions remain unresolved → list them and stop
 
 Name exactly one recommendation. Commit, push, replies, and thread resolution each stay separately authorized.
@@ -92,6 +92,7 @@ Under the recommendation, add a `/goal` line as the [next-step reference](../../
 
 - `/ac:verify` → `/goal every actionable comment on PR <number> is addressed and /ac:verify reports READY`
 - `/ac:implement <plan>` → `/goal every Convergence task in <plan> is done and /ac:verify reports READY`
+- `/ac:implement <plan>`, to amend the spec → `/goal the amended entries of <spec> have evidence and /ac:verify reports READY`, set after the user decides the amendment
 - `/ac:fix` → `/goal <failing check> passes and /ac:verify reports READY`
 - `/ac:plan` → `/goal <plan> exists with no open owner-decisions`
 - `/ac:spec` → `/goal <spec> has no open [NEEDS CLARIFICATION] marker and its requirements checklist passes`

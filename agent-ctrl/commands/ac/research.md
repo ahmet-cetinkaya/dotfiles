@@ -36,7 +36,7 @@ A short recommendation:
 Close the turn by naming the single best next command for the decision you reached:
 
 - `Adopt` / `Compose` and the integration is multi-step → `/ac:plan <request>`
-- `Extend` / `Build` with a clear, small scope → `/ac:implement <request>`
+- `Extend` / `Build` with a clear, small scope → `/ac:implement <request>`, with the request written in several words
 - Decision still contested or evidence insufficient → state what evidence is missing and stop
 
 Name exactly one recommendation. Never chain commands automatically.

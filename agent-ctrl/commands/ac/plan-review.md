@@ -18,7 +18,7 @@ Challenge a plan before implementation. Surface hidden assumptions, dependency c
 
 Activate `risk-review`. Verify repository claims with direct reads and searches; use `explorer` only when a claim needs a broad search, and `researcher` only for an external API, dependency, platform, or operational assumption the repository cannot settle. Apply `secure-engineering` when risk triggers are present.
 
-Run the [legacy check](../../skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout) before any plan or run-state access. The run-state reference's [Naming a plan](../../skills/plan-execution/references/run-state.md#naming-a-plan) decides which plan the argument names and which is picked when there is none; pasted text of several words is a pasted plan.
+Run the [legacy check](../../skills/plan-execution/references/run-state.md#migrating-from-the-legacy-layout) before any plan or run-state access. The run-state reference's [Naming a plan](../../skills/plan-execution/references/run-state.md#naming-a-plan) decides which plan the argument names and which is picked when there is none; pasted text of several words is a pasted plan, and a one-word argument that names no plan is an error that lists the plans of the current branch.
 
 ### Two lanes, one advisor session by default
 
@@ -27,7 +27,7 @@ Every round has two lanes. Record the [plan body digest](../../skills/plan-execu
 - **Executability lane** — step 1, plus: every referenced file, symbol, and command exists; each task can start from what the plan gives it; no tasks contradict each other; every task's QA names a tool, concrete steps, and an expected observable. Approve by default and reject only for true blockers, at most three, each specific and actionable. These checks are mechanical: run them yourself with direct reads and searches — no agent.
 - **Adversarial lane** — steps 2–5, in one `advisor` session that receives only the plan path, the digest, and this lane contract — never your executability findings or conclusions.
 
-Use two separate `advisor` sessions, one per lane, only when `--deep` is given or the user explicitly asks for high accuracy or a deep review. A risk boundary alone does not add a session: execution already requires an independent `advisor` review of risky changes. When the plan crosses a risk boundary (security, auth, sensitive data, schema or migration, shared API, CI, or a critical user-facing flow) and `--deep` was not given, say so in the report and suggest rerunning with `--deep`. Never use more than two advisor sessions in one round.
+Use two separate `advisor` sessions, one per lane, only when `--deep` is given or the user explicitly asks for high accuracy or a deep review. A risk boundary alone does not add a session: execution already requires an independent `advisor` review of risky changes. When the plan crosses a risk boundary (security, auth, sensitive data, schema or migration, shared API, CI, or a critical user-facing flow) and `--deep` was not given, say so in the report and, unless the plan is archived, suggest rerunning with `--deep`. Never use more than two advisor sessions in one round.
 
 The advisor does not hash: after it returns, the main session recomputes the body digest, and the round is `INCONCLUSIVE` if it differs. A lane that fails or returns no verdict makes the round `INCONCLUSIVE`, never a pass.
 
@@ -35,7 +35,7 @@ The advisor does not hash: after it returns, the main session recomputes the bod
 
 Check that the plan names its Goal, Context, Decisions, Scope in/out, numbered tasks, dependencies, per-task acceptance criteria, QA/evidence, and final verification. A draft may contain explicit owner blockers; an approved plan may not. When `commits` is `per-task` or `per-phase`, the Commit strategy section must map every task to one commit with the files it stages and a proposed message.
 
-When the plan carries `spec:`, also run a coverage pass against that spec: the spec must be `approved` with no open `[NEEDS CLARIFICATION]` marker; every `FR-###`, `SC-###`, `US<n>/S<k>`, and `PB-<n>` must appear in the Traceability table with a task and an evidence source; every task must trace to a criterion or state why it exists; and no task may contradict a requirement or a preserved behavior. Report uncovered criteria and unrequested tasks as blocking findings. Then scan spec and plan together for: near-duplicate requirements; vague adjectives or placeholders without an observable; requirements missing an object or a measurable outcome; success criteria that need buildable work (performance, security, availability) but have no task; terminology drift and entities named in one artifact but absent from another, including the design artifacts; data-model rules or contract operations that trace to no requirement or that no task cites, and task text that contradicts one; conflicting requirements; and task order that contradicts dependencies. A finding blocks only under the blocking bar in step 6.
+When the plan carries `spec:`, also run a coverage pass against that spec: the spec must be `approved`, or later for a plan that has started, with no open `[NEEDS CLARIFICATION]` marker; every `FR-###`, `SC-###`, `US<n>/S<k>`, and `PB-<n>` must appear in the Traceability table with a task and an evidence source; every task must trace to a criterion or state why it exists; and no task may contradict a requirement or a preserved behavior. Report uncovered criteria and unrequested tasks as blocking findings: each conflicts with the Traceability rule of the plan contract, which is an explicit requirement under the bar of step 6. Then scan spec and plan together for: near-duplicate requirements; vague adjectives or placeholders without an observable; requirements missing an object or a measurable outcome; success criteria that need buildable work (performance, security, availability) but have no task; terminology drift and entities named in one artifact but absent from another, including the design artifacts; data-model rules or contract operations that trace to no requirement or that no task cites, and task text that contradicts one; conflicting requirements; and task order that contradicts dependencies. A finding of this scan blocks only under the blocking bar in step 6.
 
 ### 2. Bust assumptions
 
@@ -79,6 +79,8 @@ VALID | VALID_WITH_CHANGES | INVALID | INCONCLUSIVE
 
 Confidence: HIGH | MEDIUM | LOW
 
+Plan: <slug or path, and status, with "picked" when no argument named it | pasted plan>
+
 ## Lanes
 
 Executability: <verdict> · Adversarial: <verdict> · Round <n> · Plan sha256 <digest>
@@ -104,13 +106,14 @@ Executability: <verdict> · Adversarial: <verdict> · Round <n> · Plan sha256 <
 
 ## Next Step
 
-Close the turn by mapping the verdict to one command:
+Close the turn by mapping the verdict to one command; use the first line below that matches:
 
-- `VALID` → approve the plan, then `/ac:implement <plan>`
+- An archived plan, whatever the verdict → report the verdict and stop: `/ac:implement` rejects an archived plan, so no line below applies, and no `/goal` line is added
+- The gap is in the spec, not the plan → state the [amendment](../../skills/work-planning/references/spec-contract.md#amending-after-approval) for the user's decision, then `/ac:plan <spec>` to revise the plan, or `/ac:implement <plan>` when the plan has started
 - `VALID` on a plan that crosses a risk boundary, reviewed without `--deep` → `/ac:plan-review <plan> --deep` before approval
-- `VALID_WITH_CHANGES` → apply the amendments via `/ac:plan <request>`, then re-review if the changes were material
-- `INVALID` → `/ac:plan <request>` to redesign from the blocking findings
-- The gap is in the spec, not the plan → state the [amendment](../../skills/work-planning/references/spec-contract.md#amending-after-approval) for the user's decision, then `/ac:plan <spec>` to revise the plan
+- `VALID` → approve the plan, then `/ac:implement <plan>`
+- `VALID_WITH_CHANGES` → apply the amendments via `/ac:plan <request>`, where the request names this plan and the amendments; it revises a `draft` plan, or an `approved` plan that has not started, and writes no second one, then re-review if the changes were material; for a plan that has started, report the amendments to the user, leave the plan unchanged, and stop
+- `INVALID` → `/ac:plan <request>` to redesign this plan from the blocking findings, under the same split: for a plan that has started, report the amendments to the user, leave the plan unchanged, and stop
 - `INCONCLUSIVE` → name the missing evidence and stop
 
 Name exactly one recommendation. Never approve or execute the plan yourself.
@@ -119,11 +122,12 @@ Under the recommendation, add a `/goal` line as the [next-step reference](../../
 
 - `VALID` → `/goal every task in <plan> is done and /ac:verify reports READY`, set after the user approves the plan
 - `VALID` that needs `--deep` → `/goal /ac:plan-review <plan> --deep reports VALID`
-- `VALID_WITH_CHANGES` or `INVALID` → `/goal <plan> carries the required amendments and /ac:plan-review reports VALID`
-- Gap in the spec → `/goal <plan> follows the amended spec with no open owner-decisions`, set after the user decides the amendment
+- `VALID_WITH_CHANGES` or `INVALID`, for a plan that `/ac:plan` revises → `/goal <plan> carries the required amendments and /ac:plan-review reports VALID`
+- Gap in the spec, plan not started → `/goal <plan> follows the amended spec with no open owner-decisions`, set after the user decides the amendment
+- Gap in the spec, plan started → `/goal the amended entries of <spec> have evidence and /ac:verify reports READY`, set after the user decides the amendment
 
 ## Boundaries
 
 - Read-only on the plan: do not implement, edit the plan, approve it, or change its status. The only writes are the review receipts in the run state.
 - Do not invent blockers or require ceremony unrelated to actual risk.
-- If the user wants amendments applied, create a separate revised draft or hand back to `/ac:plan`.
+- If the user wants amendments applied to a plan that has not started, hand back to `/ac:plan`.

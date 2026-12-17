@@ -45,7 +45,7 @@ Follow the [migration steps](../../skills/plan-execution/references/run-state.md
 - Record `sha256sum` of every file you will move before the first move.
 - Use one `mv` per item after `mkdir -p` of its parent. Never overwrite: if a target exists, stop and report.
 - Rewrite `state.json` `plan` and any spec frontmatter `plan:` that points at the old path. List the matches first, edit on confirmation, and use `python3 -I` for the JSON.
-- A `completed` plan and its state go to `.agents/work/<id>/` first, then to `.agents/archive/<current year>/<id>/` (step 6 of the migration). An `in_progress` or `blocked` plan stays in `.agents/work/<id>/`.
+- A `completed` plan and its state go to `.agents/archive/<current year>/<id>/` (step 6 of the migration), directly or through `.agents/work/<id>/`. An `in_progress` or `blocked` plan stays in `.agents/work/<id>/`.
 - A plan-less state directory without `active_tasks` counts as finished only after the user says so; then set `active_tasks: []`.
 - Files in `.agents/plans/` without `status:` frontmatter are not ac plans. List them and ask: delete, move out, or keep. They must leave before the legacy directories can go.
 - Remove only empty legacy directories, with `rmdir`. Never `rm -r`.
@@ -62,7 +62,7 @@ Live apply with `--override` replaces `~/.claude/{agents,commands,skills}` and `
 
 One invocation per target. Stop at the first failure.
 
-- Claude: `C=$(mktemp -d)`, `trap 'rm -rf "$C"' EXIT`, then `stat -c %a "$C"` prints `700`; `AGENT_CTRL_CLAUDE_HOME="$C" agent-ctrl apply claude --override --no-prompt` exits `0`; `test -f "$C/.claude/settings.json"`; `command grep -l plansDirectory "$C/.claude/settings.json"` prints nothing; `command grep -rnoE '\.agents/(plans|state)' "$C"` matches only in the rendered `run-state.md`, below its migration heading.
+- Claude: `C=$(mktemp -d)`, `trap 'rm -rf "$C"' EXIT`, then `stat -c %a "$C"` prints `700`; `AGENT_CTRL_CLAUDE_HOME="$C" agent-ctrl apply claude --override --no-prompt` exits `0`; `test -f "$C/.claude/settings.json"`; `command grep -l plansDirectory "$C/.claude/settings.json"` prints nothing; `command grep -rnoE '\.agents/(plans|state)' "$C"` matches only in the rendered `run-state.md`, below its migration heading, and in the rendered `commands/ac/_update.md`.
 - OpenCode (only if it will be applied): same shape with `O=$(mktemp -d)`, `ln -sfn ~/.agent-ctrl "$O/.agent-ctrl"`, and `agent-ctrl apply opencode --path "$O" --override --no-prompt`.
 - Record the literal sandbox path and each exit status. Confirm each path is gone afterwards.
 

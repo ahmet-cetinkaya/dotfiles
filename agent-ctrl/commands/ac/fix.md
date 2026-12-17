@@ -78,7 +78,7 @@ Run State: <path to the run-state directory>
 
 Close the turn by mapping the fix outcome to one command:
 
-- Fix verified and scoped → `/ac:verify` for the full readiness gate
+- Fix verified and scoped → `/ac:verify` for the full readiness gate; when a work item on the current branch has a spec-linked plan, commit first on request (step 5), because that run writes the verification summary only on a clean tree
 - Fix touches risky logic and had no independent pass → `/ac:review --area <lens>`
 - Root cause found but the repair is large or architectural → `/ac:plan <request>`
 - The lane triage returned `CHANGE` → `/ac:spec <intent>`; no edit was made
@@ -88,7 +88,7 @@ Name exactly one recommendation. Committing remains a separate, authorized step.
 
 Under the recommendation, add a `/goal` line as the [next-step reference](../../skills/plan-execution/references/next-step.md) defines, matching the outcome's recommendation, for example:
 
-- `/ac:verify` → `/goal <failing check> passes and /ac:verify reports READY`
+- `/ac:verify` → `/goal <failing check> passes and /ac:verify reports READY`, set after the user commits when the branch has a spec-linked plan
 - `/ac:review` → `/goal /ac:review --area <lens> reports approve or approve-with-nits`
 - `/ac:plan` → `/goal <plan> exists with no open owner-decisions`
 - `/ac:spec` → `/goal <spec> has no open [NEEDS CLARIFICATION] marker and its requirements checklist passes`
