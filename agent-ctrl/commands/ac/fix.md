@@ -57,7 +57,7 @@ Cleanup the fix exposes is a separate follow-up (`/ac:review --area clean-code` 
 
 ### 5. Commit strategy (only when separately authorized)
 
-Committing is not part of the fix flow; it requires its own authorization. When the user does authorize it, apply the local-fixup policy from the `git-workflow` skill: if the complete change belongs wholly to a related commit that is provably unpushed, stage only the relevant files or hunks and use `git commit --fixup <sha>` instead of a noisy standalone commit. Otherwise create a normal semantic commit. Never rewrite published history without explicit authorization.
+Committing is not part of the fix flow; it requires its own authorization. When the user does authorize it, commit through the `git-workflow` skill's COMMIT mode, with one rule of this command for a fixup: if the complete change belongs wholly to a related commit that is provably unpushed, stage only the relevant files or hunks and use `git commit --fixup <sha>` instead of a noisy standalone commit. Otherwise create a normal commit. When a work item on the current branch has a spec-linked plan, make a normal commit instead of a fixup, and include any verification-summary deletion that `/ac:verify` left: the summary that the next `/ac:verify` writes names `HEAD`, and an autosquash after it makes that summary stale. Never rewrite published history without explicit authorization.
 
 ## Output
 
