@@ -109,21 +109,13 @@ Reference the plans of work items whose `state.json` `branch` equals the head br
 
 > Need to stage/commit pending work or craft a Conventional-Commit message first? Use the `git-workflow` skill in `COMMIT` mode before this phase. `/ac:pr` assumes commits already exist.
 
-Before the branch's first push, apply the `git-workflow` skill's commit guidance. If local `fixup!`/`amend!` commits exist, autosquash them into their targets, inspect the rewritten history, and rerun relevant checks, but obtain explicit user confirmation before the rebase. Never autosquash a published branch without explicit authorization.
+Before the branch's first push, apply the `git-workflow` skill's commit guidance. If local `fixup!`/`amend!` commits exist, autosquash them into their targets, inspect the rewritten history, and rerun relevant checks, but obtain explicit user confirmation before the rebase. Never autosquash a published branch from this command.
 
 ```bash
 git push -u origin HEAD
 ```
 
-If push fails due to divergence, the branch is already published with other commits. Stop and ask: the rebase and the push below rewrite published history, so they need the user's explicit authorization, as the `git-workflow` skill's REBASE mode requires. With that authorization:
-
-```bash
-git fetch origin
-git rebase origin/<base>
-git push --force-with-lease -u origin HEAD   # never --force
-```
-
-If rebase conflicts occur, **STOP** and inform the user.
+If the push fails because the remote branch has commits that the local branch lacks, **STOP**. Report those commits (`git fetch origin`, then `git log HEAD..'origin/<branch>'`) and let the user decide. This command does not integrate, replace, or force-push published commits: that is a separate request under the `git-workflow` skill's REBASE mode. On any other push failure, **STOP** and report its output.
 
 ---
 
@@ -228,6 +220,7 @@ After the report block, close the turn by naming the single best next command:
 
 - Draft PR created, checks pending or green → `/ac:review pr` for an independent pass
 - Reviewers left feedback → `/ac:pr-feedback`
+- Push stopped because the remote branch has other commits → report them and stop
 - Validation stopped on the Spec lifecycle row because a ship step did not run → `/ac:implement <plan>`, which runs only the ship step; then commit and rerun `/ac:pr`
 - Validation aborted on another failing gate, other than the Verification summary row → `/ac:fix <failing check>`, then rerun `/ac:pr`
 - Validation stopped on the Verification summary row → `/ac:verify <plan>` for the plan the row names, after the change is committed; then commit the summary and rerun `/ac:pr`
@@ -251,10 +244,10 @@ The ready-for-review step is the user's, so it gets no `/goal` line.
 
 - **Large PR (>20 files):** warn about size; suggest splitting if logically separable.
 - **Multiple PR templates:** list them and ask the user to choose.
-- **Force push:** only `--force-with-lease` after a clean rebase; never `--force`.
+- **Force push:** never from this command; a rewrite of published history is a separate, authorized request.
 
 ## Boundaries
 
 - The command authorizes pushing the current branch and creating a **draft** PR. It does not authorize merge, release, deploy, marking ready, or rewriting published history.
 - The archive sweep's move of finished, merged work items under `.agents/`, and a renumber the user confirmed after a number collision, are the command's only local file changes outside its existing behavior; the sweep only reads merge state from the remote.
-- Never bypass hooks, use plain `--force`, or push when validation or the readiness gate is not clean.
+- Never bypass hooks, force-push, or push when validation or the readiness gate is not clean.
