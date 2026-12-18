@@ -12,6 +12,11 @@ Hosting platforms, engines, and OS-level environments.
 - Artifacts: skills (2198), mcps (1)
 - Tags: godot, gdscript, game, 2d, 3d
 
+## Godot C# Game Development (`godot-csharp-gamedev`)
+
+- Artifacts: skills (28), rules (2), mcps (1)
+- Tags: platform, godot, csharp, dotnet, game, 3d
+
 ## NixOS (`nixos`)
 
 - Artifacts: skills (9)
