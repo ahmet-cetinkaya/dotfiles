@@ -27,7 +27,7 @@ Restored legacy profile catalog plus later additions: 40 profiles across 8 categ
 | `nestjs` | NestJS | [framework](framework.md) | skills (1) | nestjs, node, typescript, backend, ioc |
 | `networking` | Network Infrastructure | [infrastructure](infrastructure.md) | agents (4), skills (10) | networking, tcp-ip, routing, protocols |
 | `nextjs` | Next.js | [framework](framework.md) | skills (1) | nextjs, react, ssr, fullstack, vercel |
-| `nixos` | NixOS | [platform](platform.md) | skills (9) | devops, linux, nixos, system-management |
+| `nixos` | NixOS | [platform](platform.md) | skills (9), mcps (1) | devops, linux, nixos, system-management |
 | `nuxt` | Nuxt | [framework](framework.md) | skills (1), rules (5) | nuxt, vue, ssr, fullstack |
 | `oss-release-prep` | OSS Release Preparation | [workflow](workflow.md) | agents (3), skills (1) | oss-release, open-source, sanitization, packaging |
 | `php` | PHP | [language](language.md) | agents (1), skills (5), rules (5), mcps (1) | php, laravel, web, backend |

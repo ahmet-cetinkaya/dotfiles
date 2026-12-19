@@ -19,7 +19,7 @@ Hosting platforms, engines, and OS-level environments.
 
 ## NixOS (`nixos`)
 
-- Artifacts: skills (9)
+- Artifacts: skills (9), mcps (1)
 - Tags: devops, linux, nixos, system-management
 
 ## Supabase (`supabase`)
