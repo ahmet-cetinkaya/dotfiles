@@ -27,12 +27,6 @@
     pathsToLink = ["/lib/pkgconfig" "/include"];
   };
 
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 14d";
-  };
-
   # Let dynamically linked binaries outside the Nix store find these shared libraries.
   programs.nix-ld = {
     enable = true;
