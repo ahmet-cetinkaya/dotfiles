@@ -39,15 +39,7 @@ in
       makeWrapper
     ];
 
-    buildInputs = [
-      gtk3
-      webkitgtk_4_1
-      libappindicator
-      openssl
-      glib
-      libgcc
-      libx11
-    ];
+    buildInputs = runtimeLibs;
 
     unpackPhase = ''
       runHook preUnpack
@@ -69,15 +61,8 @@ in
         cp -a usr/. "$out/"
       fi
 
-      if [ -f "$out/share/licenses/antigravity-tools-bin/LICENSE" ]; then
-        install -Dm644 "$out/share/licenses/antigravity-tools-bin/LICENSE" "$out/share/licenses/antigravity-tools-bin/LICENSE"
-      fi
-
       for exe in $(find "$out/bin" -maxdepth 1 -type f -executable); do
-        cp "$exe" "$exe.real"
-        chmod -x "$exe"
-        makeWrapper "$exe.real" "$exe" \
-          --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath runtimeLibs}"
+        wrapProgram "$exe" --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath runtimeLibs}"
       done
 
       runHook postInstall
