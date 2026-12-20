@@ -4,7 +4,10 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-akana.url = "github:nixos/nixpkgs/nixos-26.11";
-    nur.url = "github:nix-community/NUR";
+    nur = {
+      url = "github:nix-community/NUR";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -19,14 +22,21 @@
       inputs.nixpkgs.follows = "nixpkgs-akana";
     };
     # pkgs
-    zen-browser.url = "github:youwen5/zen-browser-flake";
+    zen-browser = {
+      url = "github:youwen5/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # No follows: whph is a Flutter build, so following nixpkgs would rebuild it locally on every update.
     whph.url = "github:ahmet-cetinkaya/whph?dir=packaging/nix";
     antigravity-nix = {
       #url = "github:jacopone/antigravity-nix/v1.20.6-5891862175809536";
       url = "github:jacopone/antigravity-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    areofyl-fetch.url = "github:areofyl/fetch";
+    areofyl-fetch = {
+      url = "github:areofyl/fetch";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # CachyOS
     nix-cachyos-kernel = {
       url = "github:xddxdd/nix-cachyos-kernel/release";
