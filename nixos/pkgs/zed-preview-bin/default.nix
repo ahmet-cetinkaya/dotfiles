@@ -11,7 +11,7 @@
   glibc,
   libxcb,
   libxkbcommon,
-  libX11,
+  libx11,
   openssl,
   sqlite,
   vulkan-loader,
@@ -28,7 +28,7 @@
     glibc
     libxcb
     libxkbcommon
-    libX11
+    libx11
     openssl
     sqlite
     vulkan-loader
@@ -94,6 +94,6 @@ in
         "aarch64-linux"
       ];
       mainProgram = "zed";
-      maintainers = ["Ahmet Çetinkaya <contact@ahmetcetinkaya.me>"];
+      maintainers = [(import ../maintainer.nix)];
     };
   }

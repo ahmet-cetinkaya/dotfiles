@@ -15,9 +15,9 @@
   alsa-lib,
   fontconfig,
   libglvnd,
-  libX11,
-  libXcursor,
-  libXi,
+  libx11,
+  libxcursor,
+  libxi,
   libxcb,
   libxkbcommon,
   vulkan-loader,
@@ -43,9 +43,9 @@
     dbus
     fontconfig
     libglvnd
-    libX11
-    libXcursor
-    libXi
+    libx11
+    libxcursor
+    libxi
     libxcb
     libxkbcommon
     stdenv.cc.cc.lib

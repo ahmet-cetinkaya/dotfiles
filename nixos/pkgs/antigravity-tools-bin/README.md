@@ -77,7 +77,7 @@ The package bundles and patches the following runtime libraries:
 | `openssl`         | TLS/SSL support                  |
 | `glib`            | Core GLib library                |
 | `libgcc`          | GCC runtime library              |
-| `libX11`          | X11 client library              |
+| `libx11`          | X11 client library              |
 
 ---
 

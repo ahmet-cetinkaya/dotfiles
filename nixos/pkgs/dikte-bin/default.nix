@@ -19,7 +19,7 @@
   pulseaudio,
   runCommandLocal,
   wl-clipboard,
-  xcbutilcursor,
+  libxcb-cursor,
   xclip,
   xdotool,
   ydotool,
@@ -81,7 +81,7 @@ in
       pcreSonameCompat
       pulseaudio
       wl-clipboard
-      xcbutilcursor
+      libxcb-cursor
       xclip
       xdotool
       ydotool
@@ -95,7 +95,7 @@ in
       sourceProvenance = with sourceTypes; [binaryNativeCode];
       platforms = ["x86_64-linux"];
       mainProgram = "dikte";
-      maintainers = ["Ahmet Çetinkaya <contact@ahmetcetinkaya.me>"];
+      maintainers = [(import ../maintainer.nix)];
     };
 
     # Dikte uses APPIMAGE both for its saved desktop entries and Linux execv

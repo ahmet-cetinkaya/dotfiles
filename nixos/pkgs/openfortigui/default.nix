@@ -65,6 +65,6 @@ in
       homepage = "https://github.com/theinvisible/openfortigui";
       license = licenses.gpl3Only;
       platforms = platforms.linux;
-      maintainers = ["Ahmet Çetinkaya <contact@ahmetcetinkaya.me>"];
+      maintainers = [(import ../maintainer.nix)];
     };
   }

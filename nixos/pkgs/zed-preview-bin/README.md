@@ -78,7 +78,7 @@ The package bundles and patches the following runtime libraries:
 | `glibc`        | C standard library               |
 | `libxcb`       | X11 protocol library             |
 | `libxkbcommon` | Keyboard handling                |
-| `libX11`       | X11 client library               |
+| `libx11`       | X11 client library               |
 | `openssl`      | TLS/SSL support                  |
 | `sqlite`       | Embedded database                |
 | `vulkan-loader`| GPU acceleration                 |

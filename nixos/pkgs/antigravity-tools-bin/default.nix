@@ -11,7 +11,7 @@
   openssl,
   glib,
   libgcc,
-  libX11,
+  libx11,
 }: let
   pname = "antigravity-tools-bin";
   sources = lib.importJSON ./sources.json;
@@ -23,7 +23,7 @@
     openssl
     glib
     libgcc
-    libX11
+    libx11
   ];
   src = fetchurl {
     url = "https://github.com/lbjlaq/Antigravity-Manager/releases/download/v${version}/Antigravity.Tools_${version}_amd64.deb";
@@ -46,7 +46,7 @@ in
       openssl
       glib
       libgcc
-      libX11
+      libx11
     ];
 
     unpackPhase = ''
@@ -89,6 +89,6 @@ in
       license = licenses.cc-by-nc-sa-40;
       sourceProvenance = with sourceTypes; [binaryNativeCode];
       platforms = ["x86_64-linux"];
-      maintainers = ["Ahmet Çetinkaya <contact@ahmetcetinkaya.me>"];
+      maintainers = [(import ../maintainer.nix)];
     };
   }

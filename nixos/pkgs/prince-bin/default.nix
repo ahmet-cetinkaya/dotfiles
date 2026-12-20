@@ -68,6 +68,6 @@ in
         "aarch64-linux"
       ];
       mainProgram = "prince";
-      maintainers = ["Ahmet Çetinkaya <contact@ahmetcetinkaya.me>"];
+      maintainers = [(import ../maintainer.nix)];
     };
   }
