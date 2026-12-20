@@ -9,11 +9,13 @@
     ../../modules/core/flatpak.nix
     ../../modules/core/fonts.nix
     ../../modules/core/locale.nix
+    ../../modules/core/logitech.nix
     ../../modules/core/network.nix
     ../../modules/core/nvidia.nix
     ../../modules/core/nix.nix
     ../../modules/core/plasma.nix
     ../../modules/core/printing.nix
+    ../../modules/core/rk-keyboard.nix
     ../../modules/core/sound.nix
     ../../modules/core/swap.nix
     ../../modules/core/system.nix
