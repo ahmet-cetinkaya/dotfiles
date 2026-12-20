@@ -25,42 +25,4 @@ final: prev: {
   orca-bin = final.callPackage ./orca-bin {};
   prince-bin = final.callPackage ./prince-bin {};
   zed-preview-bin = final.callPackage ./zed-preview-bin {};
-
-  # A full nixpkgs instance with CUDA ENABLED, used ONLY to source the GPU
-  # Python stack (torch/ctranslate2/...) for whisper-gui-cuda. cudaSupport is
-  # intentionally NOT set globally in the system config, because that drags
-  # unrelated packages (firefox, thunderbird, ...) into CUDA rebuilds that
-  # miss cache.nixos.org and compile from source. Scoping CUDA to just this
-  # instance keeps whisper-gui-cuda GPU-accelerated while everything else
-  # stays on its normal cached binary. (The derivation hashes here are
-  # byte-identical to the global-cudaSupport ones, so nothing already built
-  # is re-done.)
-  pkgsCuda = import prev.path {
-    inherit (prev.stdenv.hostPlatform) system;
-    config = {
-      allowUnfree = true;
-      cudaSupport = true;
-    };
-  };
-
-  whisper-gui-cuda = final.callPackage ./whisper-gui-cuda {
-    python3 = final.pkgsCuda.python3.override {
-      packageOverrides = pyfinal: pyprev: {
-        gradio-client = pyprev.gradio-client.overridePythonAttrs (old: {
-          passthru = old.passthru // {
-            sans-reverse-dependencies = old.passthru.sans-reverse-dependencies.overrideAttrs (_: {
-              dontCheckPythonMetadata = true;
-            });
-          };
-        });
-        gradio-pdf = pyprev.gradio-pdf.overridePythonAttrs (_: {
-          pythonImportsCheck = [];
-        });
-        onnxruntime = pyprev.onnxruntime.override {
-          onnxruntime = final.onnxruntime;
-        };
-      };
-    };
-    cudaPackages = final.pkgsCuda.cudaPackages;
-  };
 }
