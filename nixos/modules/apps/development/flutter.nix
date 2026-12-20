@@ -20,10 +20,7 @@
       "35"
       "36"
     ];
-    abiVersions = [
-      "armeabi-v7a"
-      "arm64-v8a"
-    ];
+    abiVersions = ["x86_64"]; # The emulator cannot run ARM images on this x86_64 host.
     buildToolsVersions = [
       "34.0.0"
       "35.0.0"
