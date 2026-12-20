@@ -3,7 +3,7 @@
 # Every app publishes identical tarballs:
 #   <app>-<version>-linux-<arch>.tar.gz containing <app>-<version>-linux-<arch>/{bin,share}
 # with share/ already following the freedesktop layout and a SHA256SUMS.txt
-# per release. App pins live in ./<app>/sources.nix.
+# per release. App pins live in ./<app>/sources.json.
 {
   lib,
   stdenvNoCC,
@@ -24,8 +24,8 @@
   wayland,
 }: app: let
   inherit (app) pname description homepage;
-  sources = import ./${app.upstream}/sources.nix;
-  version = sources.version;
+  sources = lib.importJSON ./${app.upstream}/sources.json;
+  inherit (sources) version;
   hashes = sources;
 
   src =
