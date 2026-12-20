@@ -25,27 +25,6 @@ final: prev: {
   orca-bin = final.callPackage ./orca-bin {};
   prince-bin = final.callPackage ./prince-bin {};
   zed-preview-bin = final.callPackage ./zed-preview-bin {};
-  # 0.43.0 has dead-code errors with Rust -D warnings in test builds;
-  # skip tests entirely until upstream fixes it.
-  rtk = prev.rtk.overrideAttrs (old: { doCheck = false; });
-
-  # Python 3.14 package fixes (see modules/apps/document-conversion.nix).
-  # pandas-stubs: pytest parametrize(generator) fails with pytest 9
-  #   (used transitively via pdfplumber → markitdown)
-  # optuna: logging + visualization tests fail on Python 3.14
-  #   (used transitively via pyannote-pipeline → whisperx)
-  # posthog: marked broken only for its tests (fail with mcp >= 2); the client
-  #   itself works (used transitively via chromadb → mempalace)
-  python314Packages = (prev.python314.override {
-    packageOverrides = pyfinal: pyprev: {
-      pandas-stubs = pyprev.pandas-stubs.overridePythonAttrs (_: { doCheck = false; pythonImportsCheck = []; });
-      optuna = pyprev.optuna.overridePythonAttrs (_: { doCheck = false; });
-      posthog = pyprev.posthog.overridePythonAttrs (old: {
-        doCheck = false;
-        meta = (old.meta or {}) // {broken = false;};
-      });
-    };
-  }).pkgs;
 
   # A full nixpkgs instance with CUDA ENABLED, used ONLY to source the GPU
   # Python stack (torch/ctranslate2/...) for whisper-gui-cuda. cudaSupport is
