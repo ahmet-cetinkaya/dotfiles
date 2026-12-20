@@ -4,8 +4,6 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-akana.url = "github:nixos/nixpkgs/nixos-26.11";
-    # Stable nixpkgs channel used for fonts.packages in modules/core/fonts.nix
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.11";
     nur.url = "github:nix-community/NUR";
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
     home-manager = {
@@ -99,10 +97,6 @@
       name = "karakiz";
       system = "x86_64-linux";
       overlays = [
-        # `pcre` (PCRE1) was removed from nixpkgs as EOL, but dikte-bin's soname
-        # shim still needs the real library (the AppImage's bundled glib links
-        # libpcre.so.3). Source it from stable nixpkgs, like fonts.nix does.
-        (final: prev: {pcre = inputs.nixpkgs-stable.legacyPackages.${prev.stdenv.hostPlatform.system}.pcre;})
         (import ./pkgs)
         inputs.nur.overlays.default
         inputs.antigravity-nix.overlays.default

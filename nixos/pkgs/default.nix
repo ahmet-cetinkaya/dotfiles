@@ -1,6 +1,8 @@
 final: prev: {
   antigravity-tools-bin = final.callPackage ./antigravity-tools-bin {};
-  dikte-bin = final.callPackage ./dikte-bin {};
+  dikte-bin = final.callPackage ./dikte-bin {pcre = final.pcre1;};
+  manrope = final.callPackage ./manrope {};
+  pcre1 = final.callPackage ./pcre1 {};
   mempalace = final.python314Packages.callPackage ./mempalace {};
   # Craft App Suite (storytold) — shared builder + per-app pins.
   # See craft-apps/builder.nix; only pdfcraft is installed on hosts.

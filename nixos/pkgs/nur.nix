@@ -3,9 +3,12 @@
 # Craft App Suite apps share pkgs/craft-apps/builder.nix.
 {pkgs}: let
   craftBuilder = pkgs.callPackage ./craft-apps/builder.nix {};
+  pcre1 = pkgs.callPackage ./pcre1 {};
 in {
   antigravity-tools-bin = pkgs.callPackage ./antigravity-tools-bin {};
-  dikte-bin = pkgs.callPackage ./dikte-bin {};
+  dikte-bin = pkgs.callPackage ./dikte-bin {pcre = pcre1;};
+  manrope = pkgs.callPackage ./manrope {};
+  inherit pcre1;
 
   # Craft Apps
   photocraft-bin = craftBuilder (import ./craft-apps/photocraft/default.nix);
