@@ -11,6 +11,15 @@
   devDnsAddress = "169.254.53.53";
   devDnsOctets = lib.concatStringsSep " " (lib.splitString "." devDnsAddress);
 
+  # The exact command the GUI runs for each VPN profile in ~/.openfortigui/vpnprofiles.
+  # sudo allows only these, so ac cannot pass its own --main-config or other flags.
+  # A profile added in the GUI needs its name here and a rebuild before it can start.
+  openfortiguiWrapped = "${pkgs.openfortigui}/bin/.openfortigui-wrapped";
+  vpnProfiles = ["AcerPro" "AcerPro2"];
+  vpnStartCommands =
+    map (profile: "${openfortiguiWrapped} --start-vpn --vpn-name ${profile} --main-config /home/ac/.openfortigui/main.conf --api-socket /run/user/1000/openfortiGUI")
+    vpnProfiles;
+
   # Machine-local module (internal CA, VPN DNS) — gitignored, never committed.
   # A git flake never sees ignored files, so it is imported by ABSOLUTE path,
   # which pure evaluation forbids: it only loads under --impure (apply.sh).
@@ -144,12 +153,12 @@ in {
   security.sudo.extraRules = [
     {
       groups = ["wheel"];
-      commands = [
-        {
-          command = "${pkgs.openfortigui}/bin/.openfortigui-wrapped --start-vpn *";
+      commands =
+        map (command: {
+          inherit command;
           options = ["NOPASSWD"];
-        }
-      ];
+        })
+        vpnStartCommands;
     }
   ];
 
@@ -160,8 +169,11 @@ in {
   # log. openfortigui only passes "sudo -E" when its own sudopresenv setting
   # is enabled, which it is not by default. Preserve $HOME for this one
   # command so the caller's home (and thus the profile path) survives.
+  # Remaining risk: root still reads main.conf and the profiles, which ac owns, so a
+  # process running as ac can point a profile at its own pppd plugin. Accepted while
+  # ac is root-equivalent anyway (docs/adr/0001-accept-root-equivalent-docker-and-libvirt-groups.md).
   security.sudo.extraConfig = ''
-    Cmnd_Alias OPENFORTIGUI_START = ${pkgs.openfortigui}/bin/.openfortigui-wrapped --start-vpn *
+    Cmnd_Alias OPENFORTIGUI_START = ${lib.concatStringsSep ", " vpnStartCommands}
     Defaults!OPENFORTIGUI_START env_keep += "HOME"
   '';
 }
