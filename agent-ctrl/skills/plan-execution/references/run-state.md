@@ -135,7 +135,7 @@ Finished work moves from `.agents/work/<id>/` to `.agents/archive/<YYYY>/<id>/`,
 
 The catalog never uses the layout that kept plans in `.agents/plans/` and run state in `.agents/state/`; only the legacy check below looks into it, to list what it finds, and it never migrates on its own.
 
-**Legacy check.** Every command or agent that discovers plans, or reads or creates run state, runs this first. If `.agents/plans/` or `.agents/state/` exists, read only the names and `status:` lines of the legacy items, and stop before any other read or write of plans or run state. Name each legacy item found, flagging every plan whose `status:` is `in_progress` or `blocked`, and point the user to these steps.
+**Legacy check.** Every command or agent that discovers plans, or reads or creates run state, runs this first. If `.agents/plans/` or `.agents/state/` exists, read only the names and `status:` lines of the legacy items, and stop before any other read or write of plans or run state. Name each legacy item found, flagging every plan whose `status:` is `in_progress` or `blocked`, and point the user to these steps. In a spec-driven project, the check also runs the work-planning spec contract's [legacy spec layout check](../../work-planning/references/spec-contract.md#legacy-spec-layout), which names the legacy spec items and stops in the same way.
 
 **Migration steps.** Perform them only when the user asks; there is no script.
 

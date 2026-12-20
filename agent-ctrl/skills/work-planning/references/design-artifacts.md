@@ -3,7 +3,7 @@
 A plan derived from a spec keeps durable design knowledge beside the spec, where it is committed and archived with the change. The plan stays the execution contract and references these files instead of copying them. A plan without a spec writes none of them; [architecture decision records](#architecture-decision-records) apply to every plan.
 
 ```text
-specs/changes/<NNNN>-<slug>/
+specs/changes/active/<NNNN>-<slug>/
 ├── SPEC.md          # what and why (/ac:spec)
 ├── research.md      # decisions that needed research (/ac:plan)
 ├── data-model.md    # entity design (/ac:plan)

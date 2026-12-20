@@ -5,25 +5,60 @@ A spec records **what** the system must do and **why**, never how. It is the ups
 ## Layout
 
 ```
-specs/<capability>/SPEC.md              # living spec: current truth for one capability
-specs/changes/<NNNN>-<slug>/SPEC.md     # change spec: one new feature or one delta
-specs/changes/<NNNN>-<slug>/checklists/ # requirements.md quality record and optional domain checklists
-specs/changes/<NNNN>-<slug>/{research.md,data-model.md,contracts/}  # design, written by /ac:plan when needed
-specs/changes/archive/<NNNN>-<slug>/    # shipped changes, immutable once merged
+specs/living/<capability>.md                    # living spec: current truth for one capability
+specs/living/<capability>/SPEC.md               # its folder form, only when files sit beside it
+specs/changes/active/<NNNN>-<slug>/SPEC.md      # change spec in flight: one new feature or one delta
+specs/changes/active/<NNNN>-<slug>/checklists/  # requirements.md quality record and optional domain checklists
+specs/changes/active/<NNNN>-<slug>/{research.md,data-model.md,contracts/}  # design, written by /ac:plan when needed
+specs/changes/archive/<NNNN>-<slug>/            # shipped changes, immutable once merged
 specs/changes/archive/<NNNN>-<slug>/verification.md  # verification summary, written by a plan-scoped /ac:verify on READY
-specs/changes/parked/<NNNN>-<slug>/     # parked changes, not in flight
+specs/changes/parked/<NNNN>-<slug>/             # parked changes, not in flight
 ```
 
 All spec artifacts live under `specs/` at the project root; only work items live under `.agents/work/`.
 
-- `<capability>` is a short kebab-case domain name (`auth`, `billing`, `export`). `changes` is reserved and cannot be a capability name. A brand-new capability is created by the first change that ships to it.
-- `<NNNN>` is a four-digit sequence: the highest number found under `specs/changes/` (including `archive/` and `parked/`) plus one. Never reuse a number. When `/ac:pr` finds the number already taken on the base branch, the change takes the next free number before its first merge, the one time a number changes: rename the directory and rewrite every reference to the old number (the plan's `spec:`, qualified IDs in the living spec and in other change specs, the Traceability table, and the History line).
+- `<capability>` is a short kebab-case name of one user-facing area (`auth`, `billing`, `export`). A brand-new capability is created by the first change that ships to it, after the user approves its name; see [Choosing a capability](#choosing-a-capability).
+- `<NNNN>` is a four-digit sequence: the highest number found under `specs/changes/active/`, `specs/changes/archive/`, and `specs/changes/parked/` plus one, or `0001` when none exists. Never reuse a number. When `/ac:pr` finds the number already taken on the base branch, the change takes the next free number before its first merge, the one time a number changes: rename the directory and rewrite every reference to the old number (the plan's `spec:`, qualified IDs in the living spec and in other change specs, the Traceability table, and the History line).
 - Spec directories stay outside `.agents/work/`; the plan-execution run-state reference's [Naming a plan](../../plan-execution/references/run-state.md#naming-a-plan) says how a command finds a plan under `.agents/work/*/plan.md`.
 - The design files beside a spec are the plan's, not the spec's; [design artifacts](design-artifacts.md) defines when each is written.
 
+A living spec has one of two forms. The flat file `specs/living/<capability>.md` is the default. The folder form `specs/living/<capability>/SPEC.md` is used only when the user decides that the capability keeps a file beside its spec, such as its current data model, an API contract, or a diagram; no command writes such a file on its own. The move into the folder form happens in the same commit as the first such file. It rewrites paths and links as the [path rewrite](#legacy-spec-layout) of a migration does, with the same link check before and after, and an unmerged change with a verification summary then re-runs `/ac:verify <plan>`, as after a migration. A capability never has both forms: a command that finds both stops and names both paths. A recorded `specs/living/<capability>.md` that no longer exists resolves to `specs/living/<capability>/SPEC.md`. Elsewhere in this contract, `specs/living/<capability>.md` stands for either form.
+
 ### Naming a spec
 
-A command that takes a spec writes the argument `<spec>`. `<spec>` is a path to a `SPEC.md` or to its directory, a change number (`2` or `0002`), or `<NNNN>-<slug>`. A number or a name is searched under `specs/changes/`, `specs/changes/archive/`, and `specs/changes/parked/` together. One match: the command uses it and prints the resolved path of its `SPEC.md`. More than one: an error that lists the matches. None: an error, except in `/ac:verify`, whose order goes on to a path as [Naming a plan](../../plan-execution/references/run-state.md#naming-a-plan) says. A living spec under `specs/<capability>/` is named by its path only.
+A command that takes a spec writes the argument `<spec>`. `<spec>` is a path to a `SPEC.md` or to its directory, a change number (`2` or `0002`), or `<NNNN>-<slug>`. A number or a name is searched under `specs/changes/active/`, `specs/changes/archive/`, and `specs/changes/parked/` together. One match: the command uses it and prints the resolved path of its `SPEC.md`. More than one: an error that lists the matches. None: an error, except in `/ac:verify`, whose order goes on to a path as [Naming a plan](../../plan-execution/references/run-state.md#naming-a-plan) says. A living spec is named by its path only: `specs/living/<capability>.md`, or its folder form.
+
+### Choosing a capability
+
+The known capabilities are the living specs under `specs/living/` and the `capability:` values of the changes under `specs/changes/active/` and `specs/changes/parked/`; the second source names capabilities that no change has shipped to yet. `/ac:spec` shows this list and targets the narrowest capability on it that covers the behavior. A capability that is not on the list needs the user's explicit answer to one question: the main session, never the planner, names it, says what area it covers and why no listed capability fits, and asks. This holds also when `--capability` or a sentence names the new capability. When the run cannot ask, the spec carries `[NEEDS CLARIFICATION: new capability <name>?]` and stays `draft`.
+
+### Legacy spec layout
+
+An older layout kept in-flight changes directly under `specs/changes/` and living specs at `specs/<capability>/SPEC.md`. No command works in that layout: the check below finds it and stops, and it never migrates on its own.
+
+**Legacy spec layout check.** In a spec-driven project (see [Lane triage](#lane-triage)), this check runs before any read or write of specs: the run-state [legacy check](../../plan-execution/references/run-state.md#migrating-from-the-legacy-layout) runs it, and so do `/ac:spec` and the lane triage. A legacy item is one of these:
+
+- a directory directly under `specs/changes/` whose name starts with four digits and `-`;
+- a directory `specs/<name>/` that directly holds a file named exactly `SPEC.md`, where `<name>` does not start with a digit (a Spec Kit feature directory starts with a digit). This includes `specs/living/SPEC.md`, an old capability named `living`; a folder-form living spec under `specs/living/<capability>/` is not held directly.
+
+When one exists, read only the names of the legacy items and the `status:` lines of the change items. Name each change item with its status, give the number of legacy living specs, and stop before any other read or write of specs. Point the user to the migration steps.
+
+**Migration steps.** Perform them only when the user asks; there is no script. The link check of steps 0 and 4 is the project's link checker, or, when it has none, a script that resolves every relative Markdown link and its anchor.
+
+0. Start from a working tree with no uncommitted change to a tracked file. Copy every untracked item under `specs/`, ignored ones included (`git ls-files --others -- specs`), to a backup outside the repository. Run the link check over the project and keep its list of broken links as the baseline.
+1. Move each `specs/changes/<NNNN>-<slug>/` to `specs/changes/active/<NNNN>-<slug>/`.
+2. Move each `specs/<capability>/SPEC.md` to `specs/living/<capability>.md` and remove the empty directory. A `specs/<capability>/` that holds other files moves whole to `specs/living/<capability>/`. An old capability named `living` moves first, through a temporary directory name, so that `specs/living/` is free.
+3. In every file under `specs/` and in the project's other committed files, rewrite each path and relative link that points at a moved file or into a moved directory, and each relative link inside a moved file, so that it resolves again. This **path rewrite** changes no other text. Do not rewrite run state under `.agents/`; a recorded path resolves as [Frontmatter](#frontmatter) says.
+4. Run the link check again. It must report no broken link that the baseline does not list.
+
+Every move is a plain `mv`, also for a tracked file, so the migration stages nothing; git finds the renames when the user stages the result. The user commits it as its own commit, on a branch from the base, before other work. Untracked change directories stay untracked and out of that commit.
+
+To undo an uncommitted or half-done migration, from the project root: remove `specs/living/`, `specs/changes/active/`, and any temporary directory of step 2, run `git restore --source=HEAD --staged --worktree -- .`, which also undoes anything staged since step 0 (this also discards any other tracked change made since step 0), and copy the backup of step 0 back to its paths.
+
+After the migration:
+
+- An unmerged change with a [verification summary](#verification-summary) re-runs `/ac:verify <plan>`, because the rewrite outside `specs/` makes the summary stale.
+- A branch created before the migration repeats steps 0–4 on its own legacy items after it merges the migrated base.
 
 ## Frontmatter
 
@@ -41,7 +76,7 @@ parked: # only while parked: <YYYY-MM-DD> — <reason>
 
 A missing `shape:` means `full`, so existing specs need no change.
 
-A recorded `specs/changes/<NNNN>-<slug>/` path that no longer exists resolves to `specs/changes/archive/<NNNN>-<slug>/` or `specs/changes/parked/<NNNN>-<slug>/`; the ship, park, and unpark moves never rewrite a recorded path. A spec does not record its plan: its **linked plan** is the plan whose `spec:` names this change. A `plan:` field left in an older spec is ignored.
+A recorded change path that no longer exists, `specs/changes/active/<NNNN>-<slug>/` or the legacy `specs/changes/<NNNN>-<slug>/`, resolves to the same `<NNNN>-<slug>` under `specs/changes/active/`, `specs/changes/archive/`, or `specs/changes/parked/`, and a recorded legacy `specs/<capability>/SPEC.md` that no longer exists resolves to `specs/living/<capability>.md`; the ship, park, unpark, and reopen moves never rewrite a recorded path. A spec does not record its plan: its **linked plan** is the plan whose `spec:` names this change. A `plan:` field left in an older spec is ignored.
 
 Lifecycle values are `draft`, `approved`, `in_progress`, `shipped`, and `parked`. `status` holds exactly one of these values; a note such as "post-MVP" goes in the body, never in the field.
 
@@ -50,9 +85,9 @@ Lifecycle values are `draft`, `approved`, `in_progress`, `shipped`, and `parked`
 - After approval, the text of an entry changes only by an [amendment](#amending-after-approval), and an entry leaves only by [Descoping](#descoping); the spec is not returned to `draft` for either.
 - The session running `/ac:implement` changes `approved → in_progress` when the linked plan starts or resumes, and `in_progress → shipped` only in the ship step, after the rest of the plan's final verification passes.
 - A `shipped` change is merged into its living spec and moved under `archive/` by the [ship step](#ship-step). A change is **merged** when the PR that delivers it to the final target has merged: the work item's PR, or under phased delivery the final umbrella PR, whose head is the umbrella branch the work item records. Find it with `gh pr list --head '<branch>' --base '<target>' --author '@me' --state merged --json number,mergedAt`, where `<target>` is the final target (the repository's default branch unless the plan names another), both names checked and quoted as in the archive sweep. Count only a PR whose `mergedAt` is later than the work item's `started_at`, because an earlier PR from a reused branch name predates this work; the archive sweep compares `updated_at` instead, because it also requires that nothing was written after the merge. An empty result means not merged; ask the user only when `gh` is unavailable or the work item has no `branch`, except in a `/ac:verify` run, which does not ask (Verification summary, condition 4).
-- Until it has merged, a shipped change can be **reopened**: when `/ac:verify` records a `missing` or `partial` gap, the user routes a `contradicts` gap or a code review or PR finding to its plan, or the user amends it, the session running `/ac:implement` sets `shipped → in_progress` and moves the directory back to `specs/changes/<NNNN>-<slug>/`; the plan reopens per the [plan contract](plan-contract.md), and both reopen only within the plan contract's Convergence limit. The reopen also removes the verification summary of the change (see [Verification summary](#verification-summary)). If that directory already exists, the session resumes it and never overwrites it. A reopen is refused while another shipped change on the same branch modifies this change's IDs.
-- Archived specs are immutable once merged: new behavior is a new change (`/ac:spec`), and a defect goes to `/ac:fix`.
-- Only the user's decision parks a change: set `status: parked`, fill `parked:`, and move the directory to `specs/changes/parked/`. A parked change is never planned or run: parking it sets every linked plan that is `in_progress` to `blocked`, with the park as the blocker; a linked plan that has not started keeps its status and does not start while the spec is parked. Unparking is also the user's decision: move the directory back, clear `parked:`, and set `draft`, so the user approves it again. A linked plan that is `approved` and has not started then returns to `draft` with its approval fields cleared, as for an amendment. A `blocked` plan resumes only after the user approves the spec again, and what changed in the spec since the park reaches that plan as an [amendment](#amending-after-approval).
+- Until it has merged, a shipped change can be **reopened**: when `/ac:verify` records a `missing` or `partial` gap, the user routes a `contradicts` gap or a code review or PR finding to its plan, or the user amends it, the session running `/ac:implement` sets `shipped → in_progress` and moves the directory back to `specs/changes/active/<NNNN>-<slug>/`; the plan reopens per the [plan contract](plan-contract.md), and both reopen only within the plan contract's Convergence limit. The reopen also removes the verification summary of the change (see [Verification summary](#verification-summary)). If that directory already exists, the session resumes it and never overwrites it. A reopen is refused while another shipped change on the same branch modifies this change's IDs.
+- Archived specs are immutable once merged, except for the [path rewrite](#legacy-spec-layout) of a migration or of a move into the folder form: new behavior is a new change (`/ac:spec`), and a defect goes to `/ac:fix`.
+- Only the user's decision parks a change: set `status: parked`, fill `parked:`, and move the directory to `specs/changes/parked/`. A parked change is never planned or run: parking it sets every linked plan that is `in_progress` to `blocked`, with the park as the blocker; a linked plan that has not started keeps its status and does not start while the spec is parked. Unparking is also the user's decision: move the directory back to `specs/changes/active/`, clear `parked:`, and set `draft`, so the user approves it again. A linked plan that is `approved` and has not started then returns to `draft` with its approval fields cleared, as for an amendment. A `blocked` plan resumes only after the user approves the spec again, and what changed in the spec since the park reaches that plan as an [amendment](#amending-after-approval).
 
 ## Change spec body
 
@@ -156,7 +191,7 @@ The ship step closes a change. It is the last item of the linked plan's final ve
 
 1. Set `status: shipped`.
 2. Merge the change into its living spec (see Living spec merge), including the `## History` entry.
-3. Move `specs/changes/<NNNN>-<slug>/` to `specs/changes/archive/<NNNN>-<slug>/`.
+3. Move `specs/changes/active/<NNNN>-<slug>/` to `specs/changes/archive/<NNNN>-<slug>/`.
 
 A change has **lifecycle drift** when any of these holds:
 
@@ -223,7 +258,7 @@ The summary exists only while the latest plan-scoped verification of the change 
 - A run scoped to the plan (condition 1) that reports `NOT_READY` or `INCONCLUSIVE` for the same unmerged change removes it and says so in its Output. The removal is an uncommitted deletion: commit it before the next `/ac:verify <plan>`, or that run fails condition 5.
 - A `READY` run that fails only condition 5 leaves an existing summary as it is; its Revision line then decides in `/ac:pr`.
 - A reopen removes it together with the move of the directory.
-- After the change has merged, it is immutable with its directory.
+- After the change has merged, it is immutable with its directory, except for the [path rewrite](#legacy-spec-layout).
 
 `/ac:pr` judges a summary by its Revision line:
 
@@ -234,7 +269,7 @@ The test has four limits. A clone that lacks the work item under `.agents/work/`
 
 ## Living spec merge
 
-On ship, the session running `/ac:implement` applies the change to `specs/<capability>/SPEC.md`. The body is organized by topic headings a reader recognizes, never by change:
+On ship, the session running `/ac:implement` applies the change to `specs/living/<capability>.md`. The body is organized by topic headings a reader recognizes, never by change:
 
 - ADDED entries go under their topic with their qualified ID.
 - MODIFIED entries replace the prior text in place, keep the ID, and add `(modified by <NNNN>)`.
@@ -243,11 +278,11 @@ On ship, the session running `/ac:implement` applies the change to `specs/<capab
 
 The living spec keeps the same body sections minus Clarifications and Deviations; checklists and the verification summary stay with the archived change. `## History` is the only per-change list: one `<NNNN>-<slug> — <date>` line per change.
 
-A re-ship after a reopen merges by qualified ID: it replaces this change's entries, adds the missing ones, deletes the entries this change added earlier but no longer has, restores the entries it no longer modifies or removes from `git show origin/<base>:specs/<capability>/SPEC.md` (`<base>` is the final target that **merged** names; run `git fetch origin <base>` first), and keeps the change's one History line with the new date.
+A re-ship after a reopen merges by qualified ID: it replaces this change's entries, adds the missing ones, deletes the entries this change added earlier but no longer has, restores the entries it no longer modifies or removes from `git show origin/<base>:<path>`, where `<path>` is the form of the living spec that `<base>` holds (`<base>` is the final target that **merged** names; run `git fetch origin <base>` first), and keeps the change's one History line with the new date.
 
 ### Living spec size
 
-A living spec stays readable for one person: at most 400 lines and at most 30 requirements. A capability names one user-facing area a reader recognizes (`meeting-room`, `task-queue`), not the whole product; `/ac:spec` targets the narrowest existing capability and proposes a new one when none fits. When a merge would push a living spec past either limit, the session running `/ac:implement` stops before the merge and proposes a split: the new capabilities, the requirements each receives, and the History entries. The split runs only after the user approves it. Moved requirements keep their text and ID, and the old spec's History records each move as `split → specs/<capability>/SPEC.md`.
+A living spec stays readable for one person: at most 400 lines and at most 30 requirements. A capability names one user-facing area a reader recognizes (`meeting-room`, `task-queue`), not the whole product; `/ac:spec` chooses it as [Choosing a capability](#choosing-a-capability) says. When a merge would push a living spec past either limit, the session running `/ac:implement` stops before the merge and proposes a split: the new capabilities, the requirements each receives, and the History entries. The split runs only after the user approves it. Moved requirements keep their text and ID, and the old spec's History records each move as `split → specs/living/<capability>.md`.
 
 A living spec that is already past a limit does not block a ship: the merge goes ahead, and the first ship that touches it reports it as size drift with a split proposal; size drift is not lifecycle drift and fails no gate. The user's decision is recorded in that spec's History (`split → …`, or `Split: declined <YYYY-MM-DD> — <reason>`), and later ships follow it without asking again.
 
@@ -257,7 +292,7 @@ The plan derived from a spec carries a **Traceability** table: every `FR-###`, `
 
 ## Lane triage
 
-A project is **spec-driven** when its root holds `specs/changes/`. In a spec-driven project, a change to product code or behavior that no unmerged spec-linked change owns runs this triage before the first edit. In any other project the triage does not apply.
+A project is **spec-driven** when its root holds `specs/changes/`. In a spec-driven project, a change to product code or behavior that no unmerged spec-linked change owns runs this triage before the first edit, after the [legacy spec layout check](#legacy-spec-layout). In any other project the triage does not apply.
 
 A spec-linked change that has not [merged](#frontmatter) owns the tasks of its plan and every verify gap, review finding, and PR finding on its diff. A change whose plan is under `.agents/archive/` owns nothing: its gaps and findings take the after-merge route. Owned work is never triaged. It keeps that change's existing routes: `/ac:fix` for a defect; step 4 of `/ac:pr-feedback` for a PR item that alters no criterion; a Convergence task through the reopen or resume route for a `missing` or `partial` gap or a finding the user routes to the plan; and an [amendment](#amending-after-approval) through `/ac:implement <plan>` when it alters a criterion.
 

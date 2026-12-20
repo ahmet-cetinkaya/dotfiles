@@ -5,7 +5,7 @@ A durable plan under `.agents/work/<slug>/plan.md` contains frontmatter followed
 ```yaml
 ---
 status: draft
-spec: # optional: specs/changes/<NNNN>-<slug>/SPEC.md this plan implements
+spec: # optional: specs/changes/active/<NNNN>-<slug>/SPEC.md this plan implements
 commits: none # none | per-task | per-phase; see Commit strategy
 approved_by: # written on approval
 approved_at: # written on approval: <YYYY-MM-DD>
