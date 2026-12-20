@@ -54,7 +54,7 @@ ac-nix-update
 
 ### Cleanup
 
-To collect unused Nix store paths and optimise the store:
+To collect unused Nix store paths and drop their boot entries:
 
 ```bash
 ac-nix-cleanup
