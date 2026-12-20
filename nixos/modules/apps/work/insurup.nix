@@ -3,7 +3,6 @@
   lib,
   ...
 }: let
-  dotnetSdk = pkgs.dotnetCorePackages.sdk_10_0-bin; # Insurup currently targets the .NET 10 SDK.
 
   # Must match the domain set with `./dev-env domain set`.
   devDomain = "insurup.dev";
@@ -34,9 +33,6 @@ in {
   '';
 
   environment.systemPackages = with pkgs; [
-    # .NET
-    dotnetSdk
-
     # JavaScript / Node
     nodejs
     bun
@@ -64,11 +60,6 @@ in {
     # PDF generation
     wkhtmltopdf
 
-    # Containers
-    docker
-    docker-compose
-    podman-desktop
-
     # Communication
     teams-for-linux
     slack
@@ -76,10 +67,6 @@ in {
 
   home-manager.sharedModules = [
     {
-      home.sessionVariables = {
-        DOTNET_ROOT = lib.mkDefault "${dotnetSdk}/share/dotnet";
-      };
-
       home.sessionPath = ["$HOME/.dotnet/tools"];
     }
   ];
@@ -140,9 +127,6 @@ in {
       resolved SetLinkDNSSEC is "$index" no
     '';
   };
-
-  # Docker Engine (daemon + CLI)
-  virtualisation.docker.enable = true;
 
   # openfortigui needs passwordless sudo to start VPN tunnels.
   # It re-execs itself as root via QCoreApplication::applicationFilePath(),

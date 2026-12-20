@@ -2,18 +2,6 @@
   pkgs,
   ...
 }: let
-  flutterLinuxPkgConfigPath = pkgs.lib.makeSearchPath "lib/pkgconfig" [
-    pkgs.gtk3.dev
-    pkgs.glib.dev
-    pkgs.pango.dev
-    pkgs.cairo.dev
-    pkgs.gdk-pixbuf.dev
-    pkgs.atk.dev
-    pkgs.at-spi2-atk.dev
-    pkgs.harfbuzz.dev
-    pkgs.libsecret.dev
-  ];
-
   androidSdk = pkgs.androidenv.composeAndroidPackages { # Match the Android API/build-tool levels used by current Flutter projects.
     platformVersions = [
       "34"
@@ -165,7 +153,6 @@ in {
       ANDROID_HOME = "$HOME/Android/Sdk";
       ANDROID_SDK_ROOT = "$HOME/Android/Sdk";
       JAVA_HOME = "${pkgs.jdk17}/lib/openjdk";
-      PKG_CONFIG_PATH = flutterLinuxPkgConfigPath;
     };
   };
 
