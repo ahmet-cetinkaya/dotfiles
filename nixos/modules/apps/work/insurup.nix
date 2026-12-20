@@ -3,7 +3,6 @@
   lib,
   ...
 }: let
-
   # Must match the domain set with `./dev-env domain set`.
   devDomain = "insurup.dev";
   devDnsInterface = "devdns0";
@@ -52,10 +51,8 @@ in {
 
     # Database
     mongosh
-    # mongodb-compass  # TODO: re-enable once nixpkgs fixes wrap-gapps-hook
-    # "bad array subscript" crash on bash 5.3 (buildCommand calls
-    # wrapGAppsHook before $output is set; empty-string array subscript
-    # errors on bash 5.3+). No upstream fix as of current nixpkgs pin.
+    # TODO(ahmet-cetinkaya): add mongodb-compass back once nixpkgs fixes its
+    # wrapGAppsHook "bad array subscript" crash on bash 5.3+.
 
     # PDF generation
     wkhtmltopdf

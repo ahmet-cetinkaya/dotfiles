@@ -4,7 +4,8 @@
   ...
 }: let
   whph = inputs.whph.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
-    #TODO this will not require in next version
+    # TODO(ahmet-cetinkaya): drop this override once whph's packaging/nix ships
+    # DBusActivatable=false itself.
     postFixup =
       (old.postFixup or "")
       + ''
