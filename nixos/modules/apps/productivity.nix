@@ -30,9 +30,4 @@ in {
     affine
     pdfcraft-bin # PDF editor; replaces Okular, which plasma.nix excludes
   ];
-
-  # Firewall
-  networking.firewall.interfaces.eno1.allowedTCPPorts = [
-    44040 # whph syncs over the trusted wired LAN interface, not all interfaces.
-  ];
 }

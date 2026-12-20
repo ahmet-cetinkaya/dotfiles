@@ -56,7 +56,4 @@
       icu
     ];
   };
-
-  # Preserve the release used for initial installation; do not bump during upgrades.
-  system.stateVersion = "26.05";
 }

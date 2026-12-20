@@ -40,13 +40,6 @@ in {
   boot.kernel.sysctl."net.ipv4.ip_forward" = true;
   networking.firewall.trustedInterfaces = [ "virbr0" ];
 
-  # Enabling IPv4 forwarding for libvirt/docker NAT networks causes the
-  # kernel to silently disable accept_ra on all interfaces (RFC 4862
-  # default: a forwarding host stops listening for Router Advertisements).
-  # This breaks IPv6 autoconfiguration on the physical uplink, so force
-  # accept_ra back on for eno1 (mode 2 accepts RAs even with forwarding on).
-  boot.kernel.sysctl."net.ipv6.conf.eno1.accept_ra" = 2;
-
   systemd.services.libvirt-network-default = {
     description = "Start libvirt NAT network for QEMU VMs";
     wantedBy = [ "multi-user.target" ];

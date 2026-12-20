@@ -112,6 +112,17 @@
   # I/O schedulers, ...) applies only once its own `enable` is set. Swap lives in swap.nix.
   cachyos.settings.enable = true;
 
+  # Xbox controller over Bluetooth: full button mapping and rumble.
+  hardware.xpadneo.enable = true;
+
+  # eno1 is this machine's wired LAN uplink.
+  # whph (modules/apps/productivity.nix) syncs over the trusted wired LAN only.
+  networking.firewall.interfaces.eno1.allowedTCPPorts = [44040];
+  # IPv4 forwarding for the libvirt and Docker NAT networks makes the kernel stop
+  # accepting IPv6 Router Advertisements (RFC 4862), which breaks IPv6
+  # autoconfiguration on the uplink. Mode 2 accepts them even with forwarding on.
+  boot.kernel.sysctl."net.ipv6.conf.eno1.accept_ra" = 2;
+
   boot.loader.systemd-boot = {
     extraEntries."windows11-atlas.conf" = ''
       title Windows 11 Atlas OS
@@ -124,4 +135,7 @@
       printf '\nauto-entries no\n' >> /boot/loader/loader.conf
     '';
   };
+
+  # Preserve the release used for initial installation; do not bump during upgrades.
+  system.stateVersion = "26.05";
 }
