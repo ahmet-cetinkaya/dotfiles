@@ -25,7 +25,8 @@
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "cc/claude-haiku-5-5",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
     "CLAUDE_CODE_AUTO_MODE_MODEL": "cc/claude-sonnet-5[1m]",
-    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"
+    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1",
+    "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP": "3"
   },
   "modelPicker": {
     "replaceBuiltInOptions": true,
